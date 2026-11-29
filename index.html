@@ -103,6 +103,11 @@ header p { flex-basis: 100%; color: var(--muted); }
 .movers { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; align-items: baseline; }
 .movers dt { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
 .movers dd { margin: 0; display: flex; gap: 4px 16px; flex-wrap: wrap; }
+/* A ticker's own sign, ^, is not an arrow. Which way a theory moved is drawn in front of it,
+   the way the daily picture draws it. Arrow and ticker never part at a line break; on the
+   narrowest screens the reading may drop to the next line, so nothing has to scroll sideways. */
+.way { white-space: nowrap; }
+.way svg { width: .8em; height: .5em; margin-right: .35em; vertical-align: .1em; }
 .tk { font-weight: 800; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -647,8 +652,13 @@ function render() {
   };
   const chip = (r, cls) => {
     const s = el("span", "");
-    s.appendChild(el("span", "tk " + cls, P + r.ticker));
-    s.appendChild(document.createTextNode(" " + roundUp(r.score, 0)));
+    const way = el("span", "way");
+    const arrow = caret(cls === "up");
+    arrow.setAttribute("class", cls);
+    way.appendChild(arrow);
+    way.appendChild(el("span", "tk", P + r.ticker));
+    s.appendChild(way);
+    s.appendChild(el("span", "muted", " " + roundUp(r.score, 0)));
     return s;
   };
   if (b.driver && b.driver.ticker) {
