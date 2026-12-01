@@ -95,6 +95,31 @@ header p { flex-basis: 100%; color: var(--muted); }
   @keyframes ping { from { opacity: 0; transform: scale(.55); } }
 }
 
+/* Your call: higher or lower for the next reading. The answer comes with that reading, and the
+   count of right calls is kept in the reader's own browser. Up is the signal colour and down is
+   silver, as everywhere on the page. */
+.calls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.pick { font: inherit; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: none;
+  border: 1px solid var(--rule); border-radius: 10px; padding: 10px 16px; min-width: 128px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em; }
+.pick svg { width: .8em; height: .5em; }
+.pick:hover { border-color: var(--ink); }
+.pick[data-side="up"][aria-pressed="true"] { background: var(--signal); border-color: var(--signal); color: var(--ground); }
+.pick[data-side="down"][aria-pressed="true"] { background: var(--silver); border-color: var(--silver); color: var(--ground); }
+.share { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 0 2px; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; }
+.share:hover { color: var(--signal); }
+.verdict.right { color: var(--signal); }
+.verdict.flat { color: var(--muted); }
+.small { font-size: 13px; }
+/* The reader's own hat: the mascot's parts, dressed by the reader's streak instead of the level. */
+.me { display: flex; align-items: center; gap: 14px; }
+.myhat { display: block; width: 62px; height: auto; flex: none; }
+.myhat .arc { animation: none; }
+.me p + p { margin-top: 2px; }
+#call-stats span { white-space: nowrap; }   /* the record breaks between its parts, never inside one */
+.rank { font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+
 .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ranges { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .chart { position: relative; height: 190px; margin-right: 38px; touch-action: pan-y; cursor: crosshair; }
@@ -217,6 +242,28 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
     <p class="hero-foot"><span id="when"></span><span id="remark"></span><span class="next" id="next" hidden></span></p>
   </section>
 
+  <section class="tile" id="call" hidden aria-labelledby="h-call">
+    <div class="row">
+      <h2 id="h-call">Your call</h2>
+      <button class="share" type="button" id="call-share"></button>
+    </div>
+    <div class="me">
+      <span id="call-hat"></span>
+      <div>
+        <p class="rank" id="call-rank"></p>
+        <p class="muted small" id="call-stats" hidden></p>
+        <p class="muted small" id="call-hint"></p>
+      </div>
+    </div>
+    <p class="verdict" id="call-last" hidden></p>
+    <p id="call-ask"></p>
+    <div class="calls" role="group" aria-labelledby="call-ask">
+      <button class="pick" type="button" id="call-up" data-side="up"></button>
+      <button class="pick" type="button" id="call-down" data-side="down"></button>
+    </div>
+    <p class="muted small" id="call-note"></p>
+  </section>
+
   <section class="tile" id="history" hidden aria-labelledby="h-history">
     <div class="row">
       <h2 id="h-history">History</h2>
@@ -291,6 +338,25 @@ const T = {
     when: "Reading for {date}", vs: "vs previous reading",
     next: "Next reading, for {day}:", nextAt: "{on} about {time}", nextOn: "on {date}",
     today: "today", tomorrow: "tomorrow", nextDue: "due any time now", nextLate: "running late", h12: true,
+    call: "Your call", callUp: "Higher", callDown: "Lower", callSideUp: "HIGHER", callSideDown: "LOWER",
+    callAsk: "Next reading, for {day}: higher or lower than {value}?",
+    callOpen: "Your call for {day}: {side} than {value}.",
+    callLast: "{day}: you called {side}. {what} {verdict}",
+    callRose: "It rose {n}.", callFell: "It fell {n}.", callFlat: "It did not move.",
+    callRight: "Right.", callWrong: "Wrong.", callDraw: "A draw.",
+    callStats: "Streak {streak} · Best {best} · {right} of {played} right",
+    callNote: "Kept in this browser only. No account.",
+    callShare: "Share", callCopied: "Copied",
+    shareHead: "{name}: {value} ({level}).", shareStreak: "I have called it right {n} times in a row. Higher or lower tomorrow?",
+    shareOpen: "I say {side} for the next reading. And you?", sharePlain: "Higher or lower tomorrow?",
+    hats: { bare: "No hat yet", dent: "Dented", ball: "Crumpled", leak: "Signals get in", sheep: "Sheeple", fed: "Suspected fed",
+      one: "First layer", two: "Snug fit", three: "Strapped in", four: "Double foil", five: "Antenna up",
+      six: "Fully wrapped", seven: "Signal-proof", eight: "Vindicated", nine: "All-seeing", ten: "Confirmed reptilian" },
+    hatFirst: "One right call earns your first layer.", hatFix: "A wrong call dented it. One right call fixes it.",
+    // what a run of wrong calls gets to hear, by hat
+    roasts: { ball: "{n} wrong in a row. The hat is now a ball.", leak: "{n} wrong in a row. The signals are getting in.",
+      sheep: "{n} wrong in a row. Full 5G, no questions asked.", fed: "{n} wrong in a row. Nobody is this wrong by accident." },
+    hatNext: "Next hat at a streak of {n}.", hatTop: "Nobody calls it this well without inside help.",
     levels: { calm: "CALM", alert: "ALERT", paranoid: "PARANOID", maximum: "MAXIMUM" },
     scale: { calm: "below 50", alert: "50 to 72", paranoid: "73 to 87", maximum: "88 and up" },
     history: "History", mid: "50 = a normal day", weekly: "weekly average", monthly: "monthly average",
@@ -320,6 +386,28 @@ const T = {
     when: "Замер за {date}", vs: "к прошлому замеру",
     next: "Следующий замер, за {day}:", nextAt: "{on} около {time}", nextOn: "{date}",
     today: "сегодня", tomorrow: "завтра", nextDue: "с минуты на минуту", nextLate: "задерживается",
+    call: "Ваш прогноз", callUp: "Выше", callDown: "Ниже", callSideUp: "ВЫШЕ", callSideDown: "НИЖЕ",
+    callAsk: "Следующий замер, за {day}: выше или ниже, чем {value}?",
+    callOpen: "Ваш прогноз на {day}: {side}, чем {value}.",
+    callLast: "{day}: вы сказали {side}. {what} {verdict}",
+    callRose: "Индекс вырос на {n}.", callFell: "Индекс упал на {n}.", callFlat: "Индекс не изменился.",
+    callRight: "Верно.", callWrong: "Мимо.", callDraw: "Ничья.",
+    callStats: "Серия {streak} · Рекорд {best} · Верно {right} из {played}",
+    callNote: "Хранится только в этом браузере. Без регистрации.",
+    callShare: "Поделиться", callCopied: "Скопировано",
+    shareHead: "{name}: {value} ({level}).", shareStreak: "Угадываю {n} {times} подряд. Завтра выше или ниже?",
+    shareOpen: "Мой прогноз на следующий замер: {side}. А ваш?", sharePlain: "Завтра выше или ниже?",
+    hats: { bare: "Пока без шапочки", dent: "Помята", ball: "Скомкана", leak: "Сигнал проходит", sheep: "Овечка", fed: "Под прикрытием",
+      one: "Первый слой", two: "Сидит плотно", three: "На ремешке", four: "Двойная фольга", five: "С антенной",
+      six: "Полная обмотка", seven: "Непробиваемый", eight: "А я говорил", nine: "Всевидящий", ten: "Подтверждённый рептилоид" },
+    hatFirst: "Один верный прогноз, и у вас первый слой.", hatFix: "Промах её помял. Один верный прогноз всё исправит.",
+    roasts: { ball: "{n} {misses} подряд. Шапочка теперь шарик.", leak: "{n} {misses} подряд. Сигнал уже проходит.",
+      sheep: "{n} {misses} подряд. Полный 5G, вопросов нет.", fed: "{n} {misses} подряд. Случайно так не ошибаются." },
+    hatNext: "Следующая шапочка: серия {n}.", hatTop: "Так точно без своих людей не угадывают.",
+    // the word after a count: "1 промах", "2 промаха", "5 промахов"
+    misses: ["промах", "промаха", "промахов"],
+    // "2 раза", "5 раз", "22 раза": the word after a count
+    times: ["раз", "раза", "раз"],
     levels: { calm: "СПОКОЙНО", alert: "НАСТОРОЖЕ", paranoid: "ПАРАНОЙЯ", maximum: "МАКСИМУМ" },
     scale: { calm: "ниже 50", alert: "от 50 до 72", paranoid: "от 73 до 87", maximum: "от 88" },
     history: "История", mid: "50 = обычный день", weekly: "среднее за неделю", monthly: "среднее за месяц",
@@ -355,7 +443,7 @@ const T = {
 const HAT = {"calm": {"pose": "translate(4 6) rotate(-22 120 150)", "tip": [88.8, 68.8], "arcs": 0, "sides": 1}, "alert": {"pose": "translate(0 8) rotate(-10 120 150)", "tip": [103.7, 65.4], "arcs": 1, "sides": 1}, "paranoid": {"pose": "translate(0 24) rotate(0 120 150)", "tip": [120, 80], "arcs": 2, "sides": 1}, "maximum": {"pose": "translate(0 24) rotate(0 120 150)", "tip": [120, 62], "arcs": 3, "sides": 2}};
 
 const $ = (id) => document.getElementById(id);
-const state = { lang: "en", latest: null, range: 120, history: {}, points: [], idle: "", failed: false };
+const state = { lang: "en", latest: null, range: 120, history: {}, points: [], idle: "", failed: false, share: null };
 
 // ----------------------------------------------------------------- helpers
 // A number without its sign, rounded the way people round: a half goes up (38.5 is 39, 1.25 is 1.3),
@@ -395,21 +483,21 @@ function caret(up) {
   svg.appendChild(p);
   return svg;
 }
-function drawHat(svg, level) {
-  if (!HAT[level]) level = "alert";
-  if (svg.getAttribute("data-level") === level) return;
-  svg.setAttribute("data-level", level);
-  const h = HAT[level], x = h.tip[0], y = h.tip[1], part = (name) => svg.querySelector(".h-" + name);
-  part("cone").setAttribute("transform", h.pose);
-  part("head").toggleAttribute("hidden", level === "maximum");
-  part("wrap").toggleAttribute("hidden", level !== "maximum");
-  part("strap").toggleAttribute("hidden", level !== "paranoid");
-  part("mast").toggleAttribute("hidden", level !== "maximum");
+// Puts the parts of one hat drawing in place. look: { pose, tip, arcs, sides } as in HAT, and which
+// parts show: head, wrap, strap, mast, and cone (shown unless it is false).
+function dress(svg, look) {
+  const x = look.tip[0], y = look.tip[1], part = (name) => svg.querySelector(".h-" + name);
+  part("cone").setAttribute("transform", look.pose);
+  part("cone").toggleAttribute("hidden", look.cone === false);
+  part("head").toggleAttribute("hidden", !look.head);
+  part("wrap").toggleAttribute("hidden", !look.wrap);
+  part("strap").toggleAttribute("hidden", !look.strap);
+  part("mast").toggleAttribute("hidden", !look.mast);
   svg.style.setProperty("--tip", x + "px " + y + "px");
   const arcs = part("arcs"), up = (50 * Math.PI) / 180;
   arcs.replaceChildren();
-  [26, 44, 62].slice(0, h.arcs).forEach((r, i) => {
-    for (const side of h.sides === 2 ? [1, -1] : [1]) {
+  [26, 44, 62].slice(0, look.arcs || 0).forEach((r, i) => {
+    for (const side of look.sides === 2 ? [1, -1] : [1]) {
       const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
       p.setAttribute("class", "arc");
       p.setAttribute("d", "M" + (x + side * r).toFixed(1) + " " + y + "A" + r + " " + r + " 0 0 " + (side > 0 ? 0 : 1) +
@@ -419,12 +507,128 @@ function drawHat(svg, level) {
     }
   });
 }
+function drawHat(svg, level) {
+  if (!HAT[level]) level = "alert";
+  if (svg.getAttribute("data-level") === level) return;
+  svg.setAttribute("data-level", level);
+  dress(svg, { ...HAT[level], head: level !== "maximum", wrap: level === "maximum", strap: level === "paranoid", mast: level === "maximum" });
+}
 function smallHat(level) {
   const svg = $("hat").cloneNode(true);   // the same drawing as the big one, so the two cannot differ
   svg.removeAttribute("id");
   svg.removeAttribute("data-level");
   svg.setAttribute("class", "mini");
   drawHat(svg, level);
+  return svg;
+}
+// The reader's own hat in the call tile: the mascot's parts, dressed by the reader's record (rankOf
+// below). No hat before the first call that counted: only the outline of the one to come.
+// A run of right calls adds foil: worn low, a strap, a second band, a mast, the head wrapped, signal
+// bouncing off both sides, the band in yellow for the vindicated, an eye on the cone under a full fan
+// of signal, and at the very top the reader is found out: a slit eye and a tail under all that foil.
+// A run of wrong calls is roasted: the hat knocked sideways, then crumpled into a ball beside a bare
+// head, then signal getting in, then a woolly head on full 5G, and last a pair of dark glasses for
+// somebody who cannot be this wrong by accident.
+const TILT = "translate(0 8) rotate(-10 120 150)", WORN = "translate(0 24) rotate(0 120 150)";
+const LOOKS = {
+  bare: { pose: TILT, tip: [103.7, 65.4], head: true, cone: false, ghost: true },
+  dent: { pose: "translate(2 10) rotate(15 120 150)", tip: [146, 69], head: true, dent: true },
+  ball: { pose: TILT, tip: [103.7, 65.4], head: true, cone: false, ball: true },
+  leak: { pose: TILT, tip: [103.7, 65.4], head: true, cone: false, leak: 2 },
+  sheep: { pose: TILT, tip: [103.7, 65.4], head: true, cone: false, wool: true, leak: 3, bars: true },
+  fed: { pose: TILT, tip: [103.7, 65.4], head: true, shades: -12, wire: true },
+  one: { pose: TILT, tip: [103.7, 65.4], head: true },
+  two: { pose: WORN, tip: [120, 80], head: true },
+  three: { pose: WORN, tip: [120, 80], head: true, strap: true },
+  four: { pose: WORN, tip: [120, 80], head: true, strap: true, band: "foil" },
+  five: { pose: WORN, tip: [120, 62], head: true, strap: true, band: "foil", mast: true },
+  six: { pose: WORN, tip: [120, 62], wrap: true, band: "foil", mast: true },
+  seven: { pose: WORN, tip: [120, 62], wrap: true, band: "foil", mast: true, arcs: 2, sides: 2 },
+  eight: { pose: WORN, tip: [120, 62], wrap: true, band: "gold", mast: true, arcs: 2, sides: 2 },
+  nine: { pose: WORN, tip: [120, 62], wrap: true, band: "gold", mast: true, dome: 3, eye: true },
+  ten: { pose: WORN, tip: [120, 62], head: true, strap: true, band: "gold", mast: true, dome: 3, slit: true, tail: true }
+};
+const BANDS = { foil: ["#C9CED5", "#E3E6EA", "#8D96A1"], gold: ["#FFD21F", "#FFE066", "#D4AE19"] };
+function myHat(rank) {
+  const ns = "http://www.w3.org/2000/svg", look = LOOKS[rank] || LOOKS.bare;
+  const svg = $("hat").cloneNode(true);   // the mascot's own drawing, so the reader's hat is made of the same foil
+  svg.removeAttribute("id");
+  svg.removeAttribute("data-level");
+  svg.setAttribute("class", "myhat");
+  dress(svg, look);
+  const add = (parent, tag, attrs, paint) => {
+    const e = document.createElementNS(ns, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    Object.assign(e.style, paint);
+    parent.appendChild(e);
+    return e;
+  };
+  const shape = (parent, points, fill) => add(parent, "polygon", { points }, { fill });
+  const head = svg.querySelector(".h-head"), cone = svg.querySelector(".h-cone"), arcs = svg.querySelector(".h-arcs");
+  const dark = { fill: "var(--ground)" }, line = (width, stroke) => ({ fill: "none", stroke, strokeWidth: width, strokeLinecap: "round" });
+  if (look.ghost) {   // no hat yet: the outline of the one to come, behind the head
+    const ghost = add(svg, "polygon", { points: "58,160 182,160 174,138 170,138 120,56 70,138 66,138", transform: look.pose },
+      { ...line("5", "var(--rule)"), strokeDasharray: "10 9", strokeLinejoin: "round" });
+    svg.insertBefore(ghost, svg.firstChild);
+  }
+  if (look.tail)      // behind the head, so only its end shows
+    svg.insertBefore(add(svg, "path", { d: "M146 220C176 236 205 224 200 186C195 211 176 214 150 203Z" }, { fill: "#6DBB72" }), head);
+  if (look.wool) {    // ears first, then the wool over the top of the head
+    svg.insertBefore(add(svg, "ellipse", { cx: 75, cy: 181, rx: 15, ry: 7.5, transform: "rotate(-24 75 181)" }, { fill: "#48505B" }), head);
+    svg.insertBefore(add(svg, "ellipse", { cx: 165, cy: 181, rx: 15, ry: 7.5, transform: "rotate(24 165 181)" }, { fill: "#48505B" }), head);
+    for (const [cx, cy, r, fill] of [[92, 157, 17, "#C9CED5"], [148, 157, 17, "#AEB5BF"], [120, 147, 20, "#E3E6EA"], [105, 164, 13, "#F4F5F7"], [136, 165, 13, "#E3E6EA"]])
+      add(svg, "circle", { cx, cy, r }, { fill });
+  }
+  if (look.band) {    // a second layer of foil around the foot of the cone; yellow once the reader is vindicated
+    const [left, mid, right] = BANDS[look.band];
+    shape(cone, "82.2,118 104.9,118 100,138 70,138", left);
+    shape(cone, "104.9,118 133.6,118 138,138 100,138", mid);
+    shape(cone, "133.6,118 157.8,118 170,138 138,138", right);
+  }
+  if (look.eye) {
+    add(cone, "path", { d: "M101 100Q119 84 137 100Q119 116 101 100Z" }, dark);
+    add(cone, "circle", { cx: 119, cy: 100, r: 7 }, { fill: "#FFD21F" });
+    add(cone, "circle", { cx: 119, cy: 100, r: 3 }, dark);
+  }
+  if (look.dent) {
+    shape(cone, "120,48 91,98 149,98", "var(--tile)");      // the tip is gone:
+    shape(cone, "108,96 144.6,96 163,123", "#8D96A1");      // folded over to one side,
+    shape(cone, "84,110 101,124 69,137", "var(--tile)");    // and a bite out of the other
+  }
+  if (look.ball) {    // what is left of the hat, beside the head
+    shape(svg, "151,206 158,187 175,180 192,187 201,204 194,223 177,232 158,225", "#C9CED5");
+    shape(svg, "151,206 158,187 175,180 175,206", "#E3E6EA");
+    shape(svg, "175,180 192,187 201,204 175,206", "#AEB5BF");
+    shape(svg, "175,206 201,204 194,223 177,232", "#8D96A1");
+  }
+  if (look.slit) {
+    add(svg, "ellipse", { cx: 133, cy: 204, rx: 11, ry: 7 }, { fill: "#FFD21F" });
+    add(svg, "rect", { x: 131.4, y: 196.5, width: 3.2, height: 15, rx: 1.6 }, dark);
+  }
+  if (look.shades !== undefined) {
+    const g = add(svg, "g", { transform: "translate(0 " + look.shades + ")" }, {});
+    add(g, "path", { d: "M84 190L99 197M141 197L156 190" }, line("4", "var(--ground)"));
+    add(g, "rect", { x: 96, y: 191, width: 21, height: 14, rx: 4 }, dark);
+    add(g, "rect", { x: 123, y: 191, width: 21, height: 14, rx: 4 }, dark);
+    add(g, "rect", { x: 116, y: 195, width: 8, height: 4 }, dark);
+    add(g, "path", { d: "M100 195L106 195M127 195L133 195" }, line("2.5", "#8D96A1"));   // a glint on each lens
+  }
+  if (look.wire)      // the coiled lead of an earpiece
+    add(svg, "path", { d: "M160 188q9 5 3 11q-7 6 1 11q8 5 1 12" }, line("3.5", "#C9CED5"));
+  if (look.leak) {    // nothing in the way: the signal reaches the head
+    for (const d of ["M164.2 153A54 54 0 0 0 115.3 130.2", "M179 142.7A72 72 0 0 0 113.7 112.3", "M193.7 132.4A90 90 0 0 0 112.2 94.3"].slice(0, look.leak))
+      add(arcs, "path", { class: "arc", d }, {});
+  }
+  if (look.bars) {    // full bars and the two characters that go with them
+    [12, 20, 28, 36].forEach((h, i) => add(svg, "rect", { x: 152 + 12 * i, y: 78 - h, width: 8, height: h, rx: 2 }, { fill: "#FFD21F" }));
+    const t = add(svg, "text", { x: 145, y: 78, "text-anchor": "end" }, { fill: "#FFD21F", font: "800 30px var(--mono)" });
+    t.textContent = "5G";
+  }
+  if (look.dome) {    // signal all the way round the top, where the lower hats send it to the sides only
+    const x = look.tip[0], y = look.tip[1];
+    for (const r of [22, 36, 50].slice(0, look.dome))
+      add(arcs, "path", { class: "arc", d: "M" + (x - r) + " " + y + "A" + r + " " + r + " 0 0 1 " + (x + r) + " " + y }, {});
+  }
   return svg;
 }
 function remarks(b) {
@@ -511,6 +715,124 @@ function nextReading(shown, arrives, now, t) {
     when = t.nextAt.replace("{on}", on).replace("{time}", clock(due.getHours(), due.getMinutes(), t));
   }
   return [t.next.replace("{day}", day.getUTCDate() + " " + t.months[day.getUTCMonth()]), when];
+}
+
+// ------------------------------------------------------------ your call
+// Higher or lower for the next reading: the reader's own call, answered when that reading arrives.
+// Nothing leaves the browser. A "book" is what is remembered for one language:
+//   open:   the call that waits for its reading, { base, value, side }. base is the day of the
+//           reading it was made on, value that reading, side "up" or "down".
+//   last:   the latest call that has its answer, { base, day, side, from, to, result }. day is the
+//           day of the reading that answered it; result is "right", "wrong" or "flat".
+//   streak, best: right calls in a row, now and at most. cold: wrong calls in a row. right, played:
+//           the count. A day on which the index did not move is a draw: it is not played and breaks
+//           no run, neither of right calls nor of wrong ones.
+// This block touches nothing on the page, so tests/test_page.py can run it on its own.
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+function emptyBook() {
+  return { open: null, last: null, streak: 0, best: 0, cold: 0, right: 0, played: 0 };
+}
+// What was read back from the browser, made safe: anything that is not a book becomes an empty one.
+function tidyBook(x) {
+  const book = emptyBook();
+  if (!x || typeof x !== "object") return book;
+  for (const k of ["streak", "best", "cold", "right", "played"]) if (Number.isInteger(x[k]) && x[k] >= 0) book[k] = x[k];
+  const side = (v) => v === "up" || v === "down";
+  const o = x.open;
+  if (o && typeof o === "object" && ISO_DAY.test(o.base) && Number.isFinite(o.value) && side(o.side))
+    book.open = { base: o.base, value: o.value, side: o.side };
+  const l = x.last;
+  if (l && typeof l === "object" && ISO_DAY.test(l.base) && ISO_DAY.test(l.day) && side(l.side) && Number.isFinite(l.from) &&
+      Number.isFinite(l.to) && ["right", "wrong", "flat"].includes(l.result))
+    book.last = { base: l.base, day: l.day, side: l.side, from: l.from, to: l.to, result: l.result };
+  book.best = Math.max(book.best, book.streak);
+  book.right = Math.min(book.right, book.played);
+  if (book.streak) book.cold = 0;   // a run of right calls and a run of wrong ones cannot both be on
+  return book;
+}
+const tenths = (v) => Math.round(v * 10);   // readings are published with one decimal
+function dayAfter(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+}
+// The open call gets its answer from the first reading after the day it was made on. spark is the
+// run of [day, reading] pairs that comes with the latest reading, oldest first. Both ends are read
+// from it, so the answer always agrees with the change the page shows. A reader who comes back
+// after the run has moved on past that day gets no answer: the call is dropped and counts for nothing.
+function settleCall(book, spark) {
+  const o = book.open;
+  if (!o) return book;
+  const next = (spark || []).find((p) => p[0] > o.base);
+  if (!next) return book;
+  const then = spark.find((p) => p[0] === o.base);
+  if (!then && next[0] !== dayAfter(o.base)) return { ...book, open: null };
+  const from = then ? then[1] : o.value, to = next[1];
+  const move = tenths(to) - tenths(from);
+  const result = move === 0 ? "flat" : (move > 0) === (o.side === "up") ? "right" : "wrong";
+  const out = { ...book, open: null, last: { base: o.base, day: next[0], side: o.side, from, to, result } };
+  if (result === "right") {
+    out.streak = book.streak + 1;
+    out.cold = 0;
+    out.right = book.right + 1;
+    out.played = book.played + 1;
+    out.best = Math.max(book.best, out.streak);
+  } else if (result === "wrong") {
+    out.streak = 0;
+    out.cold = book.cold + 1;
+    out.played = book.played + 1;
+  }
+  return out;
+}
+// The reader's own hat follows the record, the way the mascot's follows the index: no hat before
+// the first call that counted, more foil the longer the run of right calls (RANKS, by streak), and a
+// roast that gets worse with the run of wrong ones (FALLS, by cold). Both lists run from the top down.
+const RANKS = [["ten", 15], ["nine", 13], ["eight", 11], ["seven", 9], ["six", 7], ["five", 5], ["four", 4], ["three", 3], ["two", 2], ["one", 1]];
+const FALLS = [["fed", 6], ["sheep", 4], ["leak", 3], ["ball", 2], ["dent", 1]];
+function rankOf(book) {
+  const up = RANKS.find((r) => book.streak >= r[1]);
+  if (up) return up[0];
+  const down = FALLS.find((r) => book.cold >= r[1]);
+  return down ? down[0] : book.played ? "dent" : "bare";
+}
+function nextRank(book) {   // the streak that brings the next hat, 0 when there is none above
+  const above = RANKS.filter((r) => r[1] > book.streak);
+  return above.length ? above[above.length - 1][1] : 0;
+}
+function placeCall(book, base, value, side) {
+  return { ...book, open: { base, value, side } };
+}
+// The words of the tile. b is the reading on the page.
+function callWords(book, b, t) {
+  const say = (v) => roundUp(v, 1).replace(".", t.dec);
+  const dayName = (y, m, d) => { const x = new Date(Date.UTC(y, m - 1, d)); return x.getUTCDate() + " " + t.months[x.getUTCMonth()]; };
+  const [y, m, d] = b.date.split("-").map(Number);
+  const sideWord = (s) => (s === "up" ? t.callSideUp : t.callSideDown);
+  const open = book.open && book.open.base === b.date ? book.open : null;
+  const ask = (open ? t.callOpen.replace("{side}", sideWord(open.side)) : t.callAsk)
+    .replace("{day}", dayName(y, m, d + 1)).replace("{value}", say(b.index));
+  let last = "";
+  if (book.last) {
+    const l = book.last, move = tenths(l.to) - tenths(l.from);
+    const [ly, lm, ld] = l.day.split("-").map(Number);
+    const what = (move > 0 ? t.callRose : move < 0 ? t.callFell : t.callFlat).replace("{n}", say(Math.abs(move) / 10));
+    const verdict = l.result === "right" ? t.callRight : l.result === "wrong" ? t.callWrong : t.callDraw;
+    last = t.callLast.replace("{day}", dayName(ly, lm, ld)).replace("{side}", sideWord(l.side)).replace("{what}", what).replace("{verdict}", verdict);
+  }
+  const stats = book.played ? t.callStats.replace("{streak}", book.streak).replace("{best}", book.best)
+    .replace("{right}", book.right).replace("{played}", book.played) : "";
+  const n = book.streak;
+  // the word after a count, in a language that has three forms of it: 1 раз, 2 раза, 5 раз
+  const plural = (k, forms) => forms[k % 10 === 1 && k % 100 !== 11 ? 0 : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? 1 : 2];
+  const times = t.times ? plural(n, t.times) : "";
+  const tail = n >= 2 ? t.shareStreak.replace("{n}", n).replace("{times}", times)
+    : open ? t.shareOpen.replace("{side}", sideWord(open.side)) : t.sharePlain;
+  const share = t.shareHead.replace("{name}", t.name).replace("{value}", say(b.index)).replace("{level}", t.levels[b.level] || "") + " " + tail;
+  const hat = rankOf(book), up = nextRank(book), fallen = FALLS.some((r) => r[0] === hat);
+  const hint = hat === "bare" ? t.hatFirst
+    : fallen ? (t.roasts[hat] || t.hatFix).replace("{n}", book.cold).replace("{misses}", t.misses ? plural(book.cold, t.misses) : "")
+    : up ? t.hatNext.replace("{n}", up) : t.hatTop;
+  return { ask, picked: open ? open.side : null, last, result: book.last ? book.last.result : null, stats, share,
+           hat, rank: t.hats[hat], hint };
 }
 
 // ------------------------------------------------------------ chart points
@@ -619,6 +941,86 @@ async function showRange() {
   drawChart(chartView(state.range, b.spark || [], history, T[state.lang]));
 }
 
+// ------------------------------------------------------------ the call tile
+// The books are kept in the browser's own storage. A browser that refuses (private windows, some
+// in-app browsers) still plays: the call then lasts as long as the page stays open.
+const BOOKS = "tinfoil.calls.v1";
+let booksInMemory = null;
+function loadBooks() {
+  if (booksInMemory) return booksInMemory;
+  let books = {};
+  try { books = JSON.parse(localStorage.getItem(BOOKS)) || {}; } catch (e) { books = {}; }
+  booksInMemory = books && typeof books === "object" ? books : {};
+  return booksInMemory;
+}
+function saveBooks(books) {
+  booksInMemory = books;
+  try { localStorage.setItem(BOOKS, JSON.stringify(books)); } catch (e) { /* kept in memory only */ }
+}
+function drawCall(b, t) {
+  const books = loadBooks();
+  const before = JSON.stringify(books[state.lang] || null);
+  const book = settleCall(tidyBook(books[state.lang]), b.spark || []);
+  if (JSON.stringify(book) !== before && (books[state.lang] || book.open || book.last))
+    saveBooks({ ...books, [state.lang]: book });
+  const w = callWords(book, b, t);
+  $("h-call").textContent = t.call;
+  $("call-hat").replaceChildren(myHat(w.hat));
+  $("call-rank").textContent = w.rank;
+  $("call-stats").replaceChildren(...w.stats.split(" · ").flatMap((part, i) => (i ? [" · ", el("span", "", part)] : [el("span", "", part)])));
+  $("call-stats").hidden = !w.stats;
+  $("call-hint").textContent = w.hint;
+  const last = $("call-last");
+  last.hidden = !w.last;
+  last.textContent = w.last;
+  last.className = "verdict" + (w.result === "right" ? " right" : w.result === "flat" ? " flat" : "");
+  $("call-ask").textContent = w.ask;
+  for (const [id, side, label] of [["call-up", "up", t.callUp], ["call-down", "down", t.callDown]]) {
+    const btn = $(id);
+    btn.replaceChildren(caret(side === "up"), document.createTextNode(label));
+    btn.setAttribute("aria-pressed", String(w.picked === side));
+  }
+  $("call-note").textContent = t.callNote;
+  const share = $("call-share");
+  if (!share.dataset.busy) share.textContent = t.callShare;
+  const site = document.querySelector('meta[property="og:url"]');
+  state.share = { text: w.share, url: (site ? site.content : location.href.split("#")[0]) + (state.lang === "en" ? "" : state.lang + "/") };
+}
+function pickSide(side) {
+  const b = state.latest && state.latest.langs && state.latest.langs[state.lang];
+  if (!b || state.latest.demo) return;
+  const books = loadBooks();
+  const book = settleCall(tidyBook(books[state.lang]), b.spark || []);
+  saveBooks({ ...books, [state.lang]: placeCall(book, b.date, b.index, side) });
+  drawCall(b, T[state.lang]);
+}
+async function shareCall() {
+  const s = state.share;
+  if (!s) return;
+  if (navigator.share) {
+    try { await navigator.share({ text: s.text, url: s.url }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  const line = s.text + " " + s.url;
+  let copied = false;
+  try { await navigator.clipboard.writeText(line); copied = true; } catch (e) {
+    // an older or in-app browser: the long way round
+    const box = document.createElement("textarea");
+    box.value = line;
+    box.setAttribute("readonly", "");
+    box.style.position = "fixed";
+    box.style.opacity = "0";
+    document.body.appendChild(box);
+    box.select();
+    try { copied = document.execCommand("copy"); } catch (e2) { copied = false; }
+    box.remove();
+  }
+  if (!copied) return;
+  const btn = $("call-share");
+  btn.dataset.busy = "1";
+  btn.textContent = T[state.lang].callCopied;
+  setTimeout(() => { delete btn.dataset.busy; btn.textContent = T[state.lang].callShare; }, 1800);
+}
+
 // ------------------------------------------------------------------ render
 function render() {
   const t = T[state.lang];
@@ -679,6 +1081,7 @@ function render() {
   status.hidden = Boolean(b);
   status.textContent = state.failed ? t.error : latest ? t.missing : t.loading;
   for (const id of ["hero", "history", "board"]) $(id).hidden = !b;
+  $("call").hidden = !b || Boolean(latest && latest.demo);   // a call on made-up numbers would be a made-up streak
   if (!b) return;
 
   $("reading").textContent = num(b.index);
@@ -700,6 +1103,7 @@ function render() {
   const next = $("next"), parts = arrives ? nextReading(b.date, arrives, new Date(), t) : null;
   next.hidden = !parts;
   next.replaceChildren(...(parts ? [document.createTextNode(parts[0] + " "), el("span", "", parts[1])] : []));
+  if (!latest.demo) drawCall(b, t);
 
   const P = (latest.prefix || "^");
   const movers = $("movers");
@@ -763,6 +1167,9 @@ for (const btn of document.querySelectorAll("[data-lang]"))
   btn.addEventListener("click", () => { location.hash = btn.dataset.lang; });
 for (const btn of document.querySelectorAll("[data-range]"))
   btn.addEventListener("click", () => { state.range = Number(btn.dataset.range); showRange(); });
+for (const btn of document.querySelectorAll(".pick"))
+  btn.addEventListener("click", () => pickSide(btn.dataset.side));
+$("call-share").addEventListener("click", shareCall);
 window.addEventListener("hashchange", () => { state.lang = pickLang(); render(); });
 $("chart").addEventListener("pointermove", probe);
 $("chart").addEventListener("pointerdown", probe);

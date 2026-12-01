@@ -26,4 +26,6 @@ It measures attention, not belief. Reading about lizard people does not make you
 
 The files are updated automatically after each reading. A reading appears here once it has been posted to its Telegram channel. A day's reading comes the day after, because Wikipedia publishes a day's numbers the next morning (UTC). The page says when the next one is due.
 
+Under the reading you can call the next one: higher or lower. Your calls and your run of right ones are kept in your own browser. They are sent nowhere, and there is no account.
+
 Data: Wikimedia pageviews, CC0. Parody. Not financial advice.
