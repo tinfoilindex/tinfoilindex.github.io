@@ -362,13 +362,15 @@ const T = {
     history: "History", mid: "50 = a normal day", weekly: "weekly average", monthly: "monthly average",
     ranges: { 30: "30D", 120: "120D", 365: "1Y", 0: "ALL" },
     board: "Tickers", hottest: "Hottest", rising: "Rising", falling: "Falling", none: "none",
+    aside: "Set aside", asideWhy: "bots",
     cols: ["Ticker", "Theory", "Reading", "Change", "vs usual"],
     how: "How the number is made",
     steps: [
       "Every day we count how many people read Wikipedia's articles on {n} conspiracy theories.",
       "Each theory is compared with its own past year. Its reading runs from 0 to 100, and 50 is a normal day for that theory.",
       "The index is the same idea for the whole basket: 50 is a normal day, 73 is unusual, 88 is rare.",
-      "It measures attention, not belief. Reading about lizard people does not make you one."
+      "It measures attention, not belief. Reading about lizard people does not make you one.",
+      "Bots do not count. When Wikipedia finds more bots than people on a page and their trace shows in its numbers, the page sits that day out."
     ],
     legend: "The hat follows the level: the higher the index, the more foil.",
     highSince: "Highest since {date}.", lowSince: "Lowest since {date}.",
@@ -413,13 +415,15 @@ const T = {
     history: "История", mid: "50 = обычный день", weekly: "среднее за неделю", monthly: "среднее за месяц",
     ranges: { 30: "30Д", 120: "120Д", 365: "1Г", 0: "ВСЁ" },
     board: "Тикеры", hottest: "Горячее всего", rising: "Растут", falling: "Падают", none: "никто",
+    aside: "Не в счёт", asideWhy: "боты",
     cols: ["Тикер", "Теория", "Замер", "Изм.", "К обычному"],
     how: "Как считается число",
     steps: [
       "Каждый день мы считаем, сколько людей читает в Википедии статьи о теориях заговора. В корзине их {n}.",
       "Каждая теория сравнивается со своим последним годом. Её замер идёт от 0 до 100, и 50 значит обычный день для этой теории.",
       "Индекс считается так же, но по всей корзине: 50 это обычный день, 73 уже необычно, 88 бывает редко.",
-      "Мы измеряем внимание, а не веру. Чтение про рептилоидов не делает вас рептилоидом."
+      "Мы измеряем внимание, а не веру. Чтение про рептилоидов не делает вас рептилоидом.",
+      "Боты не в счёт. Если Википедия насчитала на странице больше ботов, чем людей, и это видно по её цифрам, страница пропускает день."
     ],
     legend: "Шапочка меняется вместе с уровнем: чем выше индекс, тем больше фольги.",
     highSince: "Максимум с {date}.", lowSince: "Минимум с {date}.",
@@ -1139,6 +1143,14 @@ function render() {
     const rows = b[key] || [];
     addRow(t[key], rows.length ? rows.map((r) => chip(r, cls)) : [el("span", "muted", t.none)]);
   }
+  // a theory with no number today: bots read its page (the engine's bot rule). The row is there only on such a day.
+  if ((b.aside || []).length)
+    addRow(t.aside, b.aside.map((a) => {
+      const s = el("span", "");
+      s.appendChild(el("span", "tk", P + a.ticker));
+      s.appendChild(el("span", "muted", " " + t.asideWhy));
+      return s;
+    }));
 
   const body = $("rows");
   body.replaceChildren();

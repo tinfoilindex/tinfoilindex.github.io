@@ -12,6 +12,7 @@ Daily readings: [Telegram, English](https://t.me/tinfoilindex), [Telegram, Russi
 2. A theory's readers are taken as a share of all Wikipedia reading that day, and compared with that theory's own past year. A theory whose article moved to a new title keeps the readers of the old ones.
 3. Each day is set against what is usual for that day of the week.
 4. The index is the same comparison for the whole basket. 50 is a normal day, 73 is unusual, 88 is rare.
+5. Bots do not count. Wikipedia sorts its readers into people and bots, and we read people only. Its sorting misses some bots, so a theory is set aside for a day when three things come together: Wikipedia counted at least as many bot views of its article as people's views, the people's views are above their recent usual, and that rise is lopsided, nearly all from desktops or nearly all from phones, which a real crowd is not. On such a day the page lists the theory under "Set aside", and `out/latest.json` gives both counts.
 
 It measures attention, not belief. Reading about lizard people does not make you one.
 
