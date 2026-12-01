@@ -24,6 +24,6 @@ It measures attention, not belief. Reading about lizard people does not make you
 - `share_en.png` and `share_ru.png`: the picture a pasted link shows, redrawn with each reading.
 - `ru/`: the address for Russian readers, https://tinfoilindex.github.io/ru/. It opens the page in Russian.
 
-The files are updated automatically after each reading. A reading appears here once it has been posted to its Telegram channel.
+The files are updated automatically after each reading. A reading appears here once it has been posted to its Telegram channel. A day's reading comes the day after, because Wikipedia publishes a day's numbers the next morning (UTC). The page says when the next one is due.
 
 Data: Wikimedia pageviews, CC0. Parody. Not financial advice.

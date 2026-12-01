@@ -20,6 +20,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tinfoilindex.github.io/share_en.png?d=2026-11-29">
 <meta name="theme-color" content="#101214">
+<!-- When a day's reading usually reaches this page, in UTC. publish_site.py writes the hours in,
+     like "en=14:30,ru=08:00": a channel that is live on Telegram gets its reading with its post,
+     so its hour is a later one. In a copy that was never published the line is empty, and the
+     page then says nothing about the next reading. -->
+<meta name="tinfoil:arrives" content="en=08:00,ru=08:00">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 9 216 216'%3E%3Crect x='12' y='9' width='216' height='216' rx='44' fill='%23101214'/%3E%3Cpolygon points='76,176 120,58 164,176' fill='%23B3BAC3'/%3E%3Cpolygon points='76,176 120,58 120,176' fill='%23E3E6EA'/%3E%3Cpolygon points='120,58 164,176 142,176' fill='%238D96A1'/%3E%3Cpath d='M36 176H54L62 162L70 176H76L120 58L164 176H204' fill='none' stroke='%23FFD21F' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -80,6 +85,11 @@ header p { flex-basis: 100%; color: var(--muted); }
 .level { font-size: clamp(20px, 5.4vw, 30px); font-weight: 800; text-align: center; letter-spacing: .02em; }
 .level.loud { color: var(--signal); }
 .hero-foot { grid-column: 1 / -1; display: flex; gap: 6px 18px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+/* When the next reading comes: a line of its own under the date, so nothing that was there moves.
+   On a phone it takes two lines, and the break falls after the colon: the answer ("today about
+   4 pm") is never split, so an hour cannot be left alone on a line. */
+.next { flex-basis: 100%; }
+.next span { white-space: nowrap; color: var(--ink); }
 @media (prefers-reduced-motion: no-preference) {
   .arc { animation: ping .5s ease-out backwards; transform-origin: var(--tip, 104px 65px); }
   @keyframes ping { from { opacity: 0; transform: scale(.55); } }
@@ -204,7 +214,7 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
       </svg>
       <p class="level" id="level"></p>
     </div>
-    <p class="hero-foot"><span id="when"></span><span id="remark"></span></p>
+    <p class="hero-foot"><span id="when"></span><span id="remark"></span><span class="next" id="next" hidden></span></p>
   </section>
 
   <section class="tile" id="history" hidden aria-labelledby="h-history">
@@ -279,6 +289,8 @@ const T = {
   en: {
     name: "Tinfoil Index", tagline: "How paranoid is the internet today?",
     when: "Reading for {date}", vs: "vs previous reading",
+    next: "Next reading, for {day}:", nextAt: "{on} about {time}", nextOn: "on {date}",
+    today: "today", tomorrow: "tomorrow", nextDue: "due any time now", nextLate: "running late", h12: true,
     levels: { calm: "CALM", alert: "ALERT", paranoid: "PARANOID", maximum: "MAXIMUM" },
     scale: { calm: "below 50", alert: "50 to 72", paranoid: "73 to 87", maximum: "88 and up" },
     history: "History", mid: "50 = a normal day", weekly: "weekly average", monthly: "monthly average",
@@ -306,6 +318,8 @@ const T = {
   ru: {
     name: "Индекс фольги", tagline: "Насколько интернет сегодня параноит?",
     when: "Замер за {date}", vs: "к прошлому замеру",
+    next: "Следующий замер, за {day}:", nextAt: "{on} около {time}", nextOn: "{date}",
+    today: "сегодня", tomorrow: "завтра", nextDue: "с минуты на минуту", nextLate: "задерживается",
     levels: { calm: "СПОКОЙНО", alert: "НАСТОРОЖЕ", paranoid: "ПАРАНОЙЯ", maximum: "МАКСИМУМ" },
     scale: { calm: "ниже 50", alert: "от 50 до 72", paranoid: "от 73 до 87", maximum: "от 88" },
     history: "История", mid: "50 = обычный день", weekly: "среднее за неделю", monthly: "среднее за месяц",
@@ -456,6 +470,47 @@ async function historyFor(lang) {
       .map((p) => [p[0], parseFloat(p[1])]);
   }
   return state.history[lang];
+}
+
+// ------------------------------------------------------------ next reading
+// The line under the reading that says when the next one comes, in the reader's own time.
+// Wikipedia publishes a day's numbers the morning after, so the reading shown is yesterday's
+// at best, and before that morning's run it looks two days old. The line says which day comes
+// next and when. This block touches nothing on the page, so tests/test_page.py can run it on
+// its own, with a clock and a time zone of its choosing.
+// "en=14:30,ru=08:00" becomes { en: [14, 30], ru: [8, 0] }: when a reading usually arrives, UTC.
+function arrivals(text) {
+  const out = {};
+  for (const part of String(text || "").split(",")) {
+    const m = part.trim().match(/^([a-z]{2})=([01]\d|2[0-3]):([0-5]\d)$/);
+    if (m) out[m[1]] = [Number(m[2]), Number(m[3])];
+  }
+  return out;
+}
+function clock(h, min, t) {
+  const mm = String(min).padStart(2, "0");
+  if (!t.h12) return String(h).padStart(2, "0") + ":" + mm;
+  return (h % 12 || 12) + (min ? ":" + mm : "") + (h < 12 ? " am" : " pm");
+}
+// shown: the day the reading on the page is for. arrives: [hour, minute], UTC. now: a Date.
+// Returns the line in two parts, the question and its answer: ["Next reading, for 30 Nov:", "today about 4 pm"].
+function nextReading(shown, arrives, now, t) {
+  const [y, m, d] = shown.split("-").map(Number);
+  const day = new Date(Date.UTC(y, m - 1, d + 1));                          // the day the next reading is for
+  const due = new Date(Date.UTC(y, m - 1, d + 2, arrives[0], arrives[1]));  // its numbers come the day after
+  const late = now.getTime() - due.getTime();
+  let when;
+  if (late >= 3 * 3600e3) when = t.nextLate;
+  else if (late >= 0) when = t.nextDue;
+  else {
+    // today, tomorrow or a date: by the reader's own calendar, like the hour
+    const dayNo = (x) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5;
+    const ahead = dayNo(due) - dayNo(now);
+    const on = ahead === 0 ? t.today : ahead === 1 ? t.tomorrow
+      : t.nextOn.replace("{date}", due.getDate() + " " + t.months[due.getMonth()]);
+    when = t.nextAt.replace("{on}", on).replace("{time}", clock(due.getHours(), due.getMinutes(), t));
+  }
+  return [t.next.replace("{day}", day.getUTCDate() + " " + t.months[day.getUTCMonth()]), when];
 }
 
 // ------------------------------------------------------------ chart points
@@ -640,6 +695,11 @@ function render() {
   $("level").className = "level" + (b.level === "paranoid" || b.level === "maximum" ? " loud" : "");
   $("when").textContent = t.when.replace("{date}", dateWords(b.date));
   $("remark").textContent = remarks(b)[0] || "";
+  const hours = document.querySelector('meta[name="tinfoil:arrives"]');
+  const arrives = arrivals(hours ? hours.content : "")[state.lang];
+  const next = $("next"), parts = arrives ? nextReading(b.date, arrives, new Date(), t) : null;
+  next.hidden = !parts;
+  next.replaceChildren(...(parts ? [document.createTextNode(parts[0] + " "), el("span", "", parts[1])] : []));
 
   const P = (latest.prefix || "^");
   const movers = $("movers");
