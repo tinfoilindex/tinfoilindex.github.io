@@ -106,8 +106,11 @@ header p { flex-basis: 100%; color: var(--muted); }
 .pick:hover { border-color: var(--ink); }
 .pick[data-side="up"][aria-pressed="true"] { background: var(--signal); border-color: var(--signal); color: var(--ground); }
 .pick[data-side="down"][aria-pressed="true"] { background: var(--silver); border-color: var(--silver); color: var(--ground); }
-.share { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 0 2px; cursor: pointer;
-  text-decoration: underline; text-underline-offset: 3px; }
+/* Share is a small word, and a word is a small thing to hit. The padding makes the place to tap as big as
+   a thumb needs (44 by 44 at least). The margin takes the same away again, but for the 2px a side the word
+   always had, so the word and everything around it stay exactly where they were. */
+.share { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 12.5px 10px; margin: -12.5px -8px;
+  min-width: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .share:hover { color: var(--signal); }
 .verdict.right { color: var(--signal); }
 .verdict.flat { color: var(--muted); }
@@ -946,20 +949,27 @@ async function showRange() {
 }
 
 // ------------------------------------------------------------ the call tile
-// The books are kept in the browser's own storage. A browser that refuses (private windows, some
-// in-app browsers) still plays: the call then lasts as long as the page stays open.
+// The books are kept in the browser's own storage, and read from it afresh every time. A reader may
+// have the page open twice (two tabs, or the two languages side by side): a copy kept on the page would
+// be out of date as soon as the other one writes, and saving it would wipe the other one's call.
+// A browser that refuses to keep anything (private windows, some in-app browsers) still plays: the
+// record then lives on the page, for as long as the page stays open.
 const BOOKS = "tinfoil.calls.v1";
-let booksInMemory = null;
+let booksInMemory = null, storeWorks = true;
 function loadBooks() {
-  if (booksInMemory) return booksInMemory;
+  let text = null;
+  if (storeWorks) {
+    try { text = localStorage.getItem(BOOKS); } catch (e) { storeWorks = false; }
+  }
+  if (!storeWorks) return booksInMemory || {};
   let books = {};
-  try { books = JSON.parse(localStorage.getItem(BOOKS)) || {}; } catch (e) { books = {}; }
-  booksInMemory = books && typeof books === "object" ? books : {};
-  return booksInMemory;
+  try { books = JSON.parse(text) || {}; } catch (e) { books = {}; }
+  return books && typeof books === "object" && !Array.isArray(books) ? books : {};
 }
 function saveBooks(books) {
   booksInMemory = books;
-  try { localStorage.setItem(BOOKS, JSON.stringify(books)); } catch (e) { /* kept in memory only */ }
+  if (!storeWorks) return;
+  try { localStorage.setItem(BOOKS, JSON.stringify(books)); } catch (e) { storeWorks = false; /* on the page only from here on */ }
 }
 function drawCall(b, t) {
   const books = loadBooks();
@@ -1183,6 +1193,8 @@ for (const btn of document.querySelectorAll(".pick"))
   btn.addEventListener("click", () => pickSide(btn.dataset.side));
 $("call-share").addEventListener("click", shareCall);
 window.addEventListener("hashchange", () => { state.lang = pickLang(); render(); });
+// the page open twice: when the other one writes the record, this one shows it at once
+window.addEventListener("storage", (ev) => { if (ev.key === BOOKS || ev.key === null) render(); });
 $("chart").addEventListener("pointermove", probe);
 $("chart").addEventListener("pointerdown", probe);
 $("chart").addEventListener("pointerleave", () => { $("cursor").hidden = true; $("readout").textContent = state.idle; });
