@@ -122,6 +122,47 @@ header p { flex-basis: 100%; color: var(--muted); }
 .me p + p { margin-top: 2px; }
 #call-stats span { white-space: nowrap; }   /* the record breaks between its parts, never inside one */
 .rank { font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+/* My basket: five theories of the reader's own. The list to choose from is one row a theory, wide enough
+   for a thumb; a chosen row is lit the way a chosen language or range is. Every row carries the two numbers
+   a reader chooses by: today's reading, and the target for the next one. Their heads stand above the list,
+   once for every column the list has on this screen (the head is written four times; the ones that do not
+   fit in the first row fall into rows of no height and are cut off). The five that are held stand
+   in a small table: today's reading and the target for the next one. Above it, under the day's result,
+   stand the marks of that day, one for each theory that was held: an arrow up for one that landed above
+   the target it had. A mark never stands beside the next target, where it would read as a sum that is wrong. */
+.plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 5px 12px; }
+.phead { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 12px;
+  grid-template-rows: auto; grid-auto-rows: 0; overflow: hidden; }
+.pcell { display: grid; grid-template-columns: minmax(0, 1fr) 50px 52px; gap: 8px; padding: 0 11px 2px; align-items: end;
+  font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.prow { font: inherit; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px;
+  min-height: 40px; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) 50px 52px; gap: 8px; align-items: baseline;
+  text-align: left; font-variant-numeric: tabular-nums; }
+.prow .n, .pcell .n { text-align: right; white-space: nowrap; }
+.prow:disabled .n { color: var(--rule); }
+.prow .nm { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow:hover { border-color: var(--ink); }
+.prow[aria-pressed="true"] { background: var(--line); border-color: var(--ink); }
+.prow:disabled { color: var(--rule); cursor: default; border-color: var(--line); }
+.prow:disabled .nm { color: var(--rule); }
+.hrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 14px; padding: 7px 0; border-top: 1px solid var(--line);
+  align-items: baseline; font-variant-numeric: tabular-nums; }
+.hrow.hhead { border-top: 0; padding-top: 0; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.hrow .nm { color: var(--muted); font-size: 13px; }
+.hrow .n { text-align: right; white-space: nowrap; min-width: 4.4em; }
+.marks { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: -8px; font-weight: 700; }
+.marks span { white-space: nowrap; }
+.marks svg { width: .8em; height: .5em; margin-left: .4em; vertical-align: .1em; }
+.act { font: inherit; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: none;
+  border: 1px solid var(--rule); border-radius: 10px; padding: 10px 16px; cursor: pointer; }
+.act:hover { border-color: var(--ink); }
+.act.go { border-color: var(--signal); color: var(--signal); }
+.act.go:hover { background: var(--signal); color: var(--ground); }
+.act:disabled, .act.go:disabled { color: var(--rule); border-color: var(--line); background: none; cursor: default; }
+#basket-stats span { white-space: nowrap; }
+#basket { scroll-margin-top: 12px; }   /* brought back to the top of the screen when the list closes: with a little air */
+/* While the reader chooses, the list is longer than a phone: the button that ends the choice stays at the foot of the screen. */
+#basket-acts.afloat { position: sticky; bottom: 0; background: var(--tile); padding: 10px 0; margin: -4px 0; border-top: 1px solid var(--line); }
 
 .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ranges { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
@@ -267,6 +308,29 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
     <p class="muted small" id="call-note"></p>
   </section>
 
+  <section class="tile" id="basket" hidden aria-labelledby="h-basket">
+    <div class="row">
+      <h2 id="h-basket">My basket</h2>
+      <button class="share" type="button" id="basket-share" hidden></button>
+    </div>
+    <div class="me">
+      <span id="basket-hat"></span>
+      <div>
+        <p class="rank" id="basket-rank"></p>
+        <p class="muted small" id="basket-stats" hidden></p>
+        <p class="muted small" id="basket-hint"></p>
+      </div>
+    </div>
+    <p class="verdict" id="basket-last" hidden></p>
+    <p class="marks" id="basket-marks" hidden></p>
+    <p id="basket-ask"></p>
+    <div id="basket-held" hidden></div>
+    <div class="plist" id="basket-list" role="group" aria-labelledby="basket-ask" hidden></div>
+    <div class="calls" id="basket-acts"></div>
+    <p class="muted small" id="basket-rule" hidden></p>
+    <p class="muted small" id="basket-note"></p>
+  </section>
+
   <section class="tile" id="history" hidden aria-labelledby="h-history">
     <div class="row">
       <h2 id="h-history">History</h2>
@@ -360,6 +424,27 @@ const T = {
     roasts: { ball: "{n} wrong in a row. The hat is now a ball.", leak: "{n} wrong in a row. The signals are getting in.",
       sheep: "{n} wrong in a row. Full 5G, no questions asked.", fed: "{n} wrong in a row. Nobody is this wrong by accident." },
     hatNext: "Next hat at a streak of {n}.", hatTop: "Nobody calls it this well without inside help.",
+    // My basket: five theories of the reader's own, each against its target
+    basket: "My basket", bCols: ["Theory", "Target"],
+    bPick: "Pick five theories. Each has a target for the next reading, and three above target wins the day.",
+    bWait: "Your five are in. The first result comes with the next reading, for {day}.",
+    bHeld: "Next reading, for {day}: three above target wins the day.",
+    bMarks: ["above its target", "not above its target", "no number that day"],
+    bSwap: "Take one out and put one in. One change per reading.",
+    bStart: "Pick five", bLock: "Lock in", bChange: "Change one", bDone: "Done", bCancel: "Cancel",
+    bChanged: "One change per reading. The next one comes with the reading for {day}.",
+    bSmall: "Greyed out: under {n} readers on a usual day. Too easy to push.",
+    bNoAim: "Greyed out: no target for the next reading yet.",
+    bGrey: "Greyed out: under {n} readers on a usual day, or no target for the next reading yet.",
+    bLast: "{day}: {above} of {n} above target. {verdict}", bNone: "{day}: none of your five had a target. Nothing counts.",
+    bWin: "A winning day.", bLoss: "A losing day.", bDraw: "A draw.",
+    bStats: "Streak {streak} · Best {best} · {won} of {played} days won",
+    bNote: "For hats only, no prizes. Kept in this browser only.",
+    bHatFirst: "One winning day earns your first layer.", bHatFix: "A losing day dented it. One winning day fixes it.",
+    bRoasts: { ball: "{n} losing days in a row. The hat is now a ball.", leak: "{n} losing days in a row. The signals are getting in.",
+      sheep: "{n} losing days in a row. Full 5G, no questions asked.", fed: "{n} losing days in a row. Nobody loses like this by accident." },
+    bShare: "My basket on {name}: {tickers}.", bShareDay: "{above} of {n} above target on {day}.",
+    bShareRun: "{n} winning days in a row.", bShareAsk: "Build yours:",
     levels: { calm: "CALM", alert: "ALERT", paranoid: "PARANOID", maximum: "MAXIMUM" },
     scale: { calm: "below 50", alert: "50 to 72", paranoid: "73 to 87", maximum: "88 and up" },
     history: "History", mid: "50 = a normal day", weekly: "weekly average", monthly: "monthly average",
@@ -409,6 +494,29 @@ const T = {
     roasts: { ball: "{n} {misses} подряд. Шапочка теперь шарик.", leak: "{n} {misses} подряд. Сигнал уже проходит.",
       sheep: "{n} {misses} подряд. Полный 5G, вопросов нет.", fed: "{n} {misses} подряд. Случайно так не ошибаются." },
     hatNext: "Следующая шапочка: серия {n}.", hatTop: "Настолько точно без своих людей не угадывают.",
+    // «Мой портфель»: пять теорий читателя, у каждой своя цель
+    basket: "Мой портфель", bCols: ["Теория", "Цель"],
+    bPick: "Выберите пять теорий. У каждой есть цель на следующий замер: три выше цели, и день в плюсе.",
+    bWait: "Пятёрка собрана. Первый результат будет со следующим замером, за {day}.",
+    bHeld: "Следующий замер, за {day}: три выше цели, и день в плюсе.",
+    bMarks: ["выше цели", "не выше цели", "без числа в этот день"],
+    bSwap: "Одну уберите, одну добавьте. Одна замена на замер.",
+    bStart: "Выбрать пять", bLock: "Зафиксировать", bChange: "Заменить одну", bDone: "Готово", bCancel: "Отмена",
+    bChanged: "Одна замена на замер. Следующая будет с замером за {day}.",
+    bSmall: "Серые брать нельзя: меньше {n} читателей в обычный день. Их слишком легко раскачать.",
+    bNoAim: "Серые брать нельзя: у них пока нет цели на следующий замер.",
+    bGrey: "Серые брать нельзя: меньше {n} читателей в обычный день или пока нет цели на следующий замер.",
+    bLast: "{day}: выше цели {above} из {n}. {verdict}", bNone: "{day}: ни у одной из ваших пяти не было цели. День не в счёт.",
+    bWin: "День в плюсе.", bLoss: "День в минусе.", bDraw: "Ничья.",
+    bStats: "Серия {streak} · Рекорд {best} · В плюсе {won} из {played}",
+    bNote: "Только ради шапочек, без призов. Хранится только в этом браузере.",
+    bHatFirst: "Один день в плюсе, и у вас первый слой.", bHatFix: "День в минусе её помял. Один день в плюсе всё исправит.",
+    bRoasts: { ball: "{n} {days} в минусе подряд. Шапочка теперь шарик.", leak: "{n} {days} в минусе подряд. Сигнал уже проходит.",
+      sheep: "{n} {days} в минусе подряд. Полный 5G, вопросов нет.", fed: "{n} {days} в минусе подряд. Случайно так не теряют." },
+    // "1 день", "2 дня", "5 дней": the word after a count
+    days: ["день", "дня", "дней"],
+    bShare: "Мой портфель в «{name}»: {tickers}.", bShareDay: "Выше цели {above} из {n}, {day}.",
+    bShareRun: "В плюсе {n} {days} подряд.", bShareAsk: "Соберите свой:",
     // the word after a count: "1 промах", "2 промаха", "5 промахов"
     misses: ["промах", "промаха", "промахов"],
     // "2 раза", "5 раз", "22 раза": the word after a count
@@ -450,7 +558,8 @@ const T = {
 const HAT = {"calm": {"pose": "translate(4 6) rotate(-22 120 150)", "tip": [88.8, 68.8], "arcs": 0, "sides": 1}, "alert": {"pose": "translate(0 8) rotate(-10 120 150)", "tip": [103.7, 65.4], "arcs": 1, "sides": 1}, "paranoid": {"pose": "translate(0 24) rotate(0 120 150)", "tip": [120, 80], "arcs": 2, "sides": 1}, "maximum": {"pose": "translate(0 24) rotate(0 120 150)", "tip": [120, 62], "arcs": 3, "sides": 2}};
 
 const $ = (id) => document.getElementById(id);
-const state = { lang: "en", latest: null, range: 120, history: {}, points: [], idle: "", failed: false, share: null };
+const state = { lang: "en", latest: null, range: 120, history: {}, points: [], idle: "", failed: false, share: null,
+  picking: null, shareBasket: null };
 
 // ----------------------------------------------------------------- helpers
 // A number without its sign, rounded the way people round: a half goes up (38.5 is 39, 1.25 is 1.3),
@@ -948,6 +1057,159 @@ async function showRange() {
   drawChart(chartView(state.range, b.spark || [], history, T[state.lang]));
 }
 
+// ------------------------------------------------------------ my basket
+// Five theories of the reader's own, held from one reading to the next. With every reading the engine
+// gives each theory a target for the next one, and a mark for the reading just in: "1" it landed above
+// the target it had, "0" it did not, "-" it had no number or no target that day. A day is won when more
+// of the reader's five landed above than not, lost when fewer did, and a draw when it is even. A draw
+// is not played and breaks no run. Nothing leaves the browser. What is remembered for one language:
+//   picks:   the tickers held. since: the day of the reading they were first locked in on.
+//   through: the last reading that has been counted. changed: the reading on which the picks were last
+//            set. One change per reading: the five are judged by readings they were chosen before.
+//   last:    the latest day that was counted, { day, above, below, result, marks }.
+//   streak, best, cold, won, played: winning days in a row now and at most, losing days in a row, the count.
+// g is the day's "targets" from the readings file: { size, floor, days, theories: { TK: { hold, target, was, marks } } },
+// where marks has one character for each day in days.
+// This block touches nothing on the page, so tests/test_page.py can run it on its own.
+const TICKER = /^[A-Z0-9]{1,12}$/;
+function emptyBasket() {
+  return { picks: [], since: null, through: null, changed: null, last: null, streak: 0, best: 0, cold: 0, won: 0, played: 0 };
+}
+// What was read back from the browser, made safe: anything that is not a basket becomes an empty one.
+function tidyBasket(x) {
+  const k = emptyBasket();
+  if (!x || typeof x !== "object" || !Array.isArray(x.picks)) return k;
+  const day = (v) => (typeof v === "string" && ISO_DAY.test(v) ? v : null);
+  const picks = x.picks.filter((p, i) => typeof p === "string" && TICKER.test(p) && x.picks.indexOf(p) === i);
+  if (!picks.length || picks.length !== x.picks.length || picks.length > 12 || !day(x.since) || !day(x.through)) return k;
+  k.picks = picks;
+  k.since = x.since;
+  k.through = x.through < x.since ? x.since : x.through;
+  k.changed = day(x.changed);
+  for (const n of ["streak", "best", "cold", "won", "played"]) if (Number.isInteger(x[n]) && x[n] >= 0) k[n] = x[n];
+  k.best = Math.max(k.best, k.streak);
+  k.won = Math.min(k.won, k.played);
+  if (k.streak) k.cold = 0;   // a run of winning days and a run of losing ones cannot both be on
+  const l = x.last;
+  if (l && typeof l === "object" && day(l.day) && Number.isInteger(l.above) && l.above >= 0 && Number.isInteger(l.below) && l.below >= 0 &&
+      ["win", "loss", "draw"].includes(l.result) && l.marks && typeof l.marks === "object") {
+    const marks = {};
+    for (const p of Object.keys(l.marks)) if (TICKER.test(p) && ["1", "0", "-"].includes(l.marks[p])) marks[p] = l.marks[p];
+    k.last = { day: l.day, above: l.above, below: l.below, result: l.result, marks };
+  }
+  return k;
+}
+// One day for one set of theories. i is the day's place in g.days.
+function basketDay(picks, theories, i) {
+  const marks = {};
+  let above = 0, below = 0;
+  for (const p of picks) {
+    const th = theories[p], m = th && typeof th.marks === "string" ? th.marks.charAt(i) : "";
+    marks[p] = m === "1" || m === "0" ? m : "-";
+    if (m === "1") above += 1;
+    else if (m === "0") below += 1;
+  }
+  return { marks, above, below, result: above > below ? "win" : above < below ? "loss" : "draw" };
+}
+// Every reading after the last one counted is counted now, oldest first, for the five that are held.
+// A reader who stayed away longer than the marks reach back gets the days that are still there.
+function settleBasket(book, g) {
+  if (!book.picks.length || !g || !Array.isArray(g.days) || !g.theories) return book;
+  let out = book;
+  g.days.forEach((d, i) => {
+    if (typeof d !== "string" || !ISO_DAY.test(d) || d <= out.through) return;
+    const r = basketDay(out.picks, g.theories, i);
+    out = { ...out, through: d, last: { day: d, above: r.above, below: r.below, result: r.result, marks: r.marks } };
+    if (r.result === "win") {
+      out.streak += 1;
+      out.cold = 0;
+      out.won += 1;
+      out.played += 1;
+      out.best = Math.max(out.best, out.streak);
+    } else if (r.result === "loss") {
+      out.streak = 0;
+      out.cold += 1;
+      out.played += 1;
+    }
+  });
+  return out;
+}
+// May this set be held, coming from the set that is held now? The full number, no theory twice, every
+// newcomer one that can be held, and at most one newcomer once there is a basket.
+function fitsBasket(held, picks, g) {
+  const size = (g && g.size) || 5, th = (g && g.theories) || {};
+  if (picks.length !== size || new Set(picks).size !== size) return false;
+  if (!picks.every((p) => held.includes(p) || (th[p] && th[p].hold === true))) return false;
+  return !held.length || picks.filter((p) => !held.includes(p)).length <= 1;
+}
+// The picks are set on the reading shown (day). The first reading that counts is the one after it.
+function holdBasket(book, picks, day) {
+  return { ...book, picks: picks.slice(), since: book.since || day, through: book.through && book.through > day ? book.through : day, changed: day };
+}
+// The list to choose from: every theory with today's reading and its target for the next one, so that a
+// reader chooses by the two numbers the day will be judged by, and not blind. The five that are held
+// stand first, in the order of the table: the one to drop is a tap away. The rest follow, the hottest first.
+// A theory that is held but no longer in the readings file is listed too, so that it can be taken out.
+// One that cannot be held says why: too few readers on a usual day ("small": it has a target all the same),
+// or no target for the next reading ("aimless": no number on one of the last days).
+function basketChoice(book, b, g, t) {
+  const say = (v) => roundUp(v, 1).replace(".", t.dec);
+  const th = (g && g.theories) || {}, tks = b.tickers || {};
+  const score = (tk) => (tks[tk] || {}).score || 0, place = (tk) => (book.picks.indexOf(tk) + 1) || 99;
+  return [...new Set([...Object.keys(th), ...book.picks])].sort((x, y) => place(x) - place(y) || score(y) - score(x)).map((tk) => {
+    const now = tks[tk] || {}, one = th[tk] || {}, free = one.hold === true || book.picks.includes(tk);
+    return { ticker: tk, title: now.title && now.title.trim().toUpperCase() !== tk ? now.title : "",
+             score: Number.isFinite(now.score) ? say(now.score) : "", target: Number.isFinite(one.target) ? say(one.target) : "",
+             free, why: free ? "" : Number.isFinite(one.target) ? "small" : "aimless" };
+  });
+}
+// The words of the tile. b is the reading on the page, g its targets, prefix the sign in front of a ticker.
+function basketWords(book, b, g, t, prefix) {
+  const say = (v) => roundUp(v, 1).replace(".", t.dec);
+  const dayName = (iso, plus, short) => {
+    const [y, m, d] = iso.split("-").map(Number), x = new Date(Date.UTC(y, m - 1, d + (plus || 0)));
+    return x.getUTCDate() + " " + ((short && t.monthsShort) || t.months)[x.getUTCMonth()];
+  };
+  // the word after a count, in a language that has three forms of it: 1 день, 2 дня, 5 дней
+  const plural = (k, forms) => forms[k % 10 === 1 && k % 100 !== 11 ? 0 : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? 1 : 2];
+  const held = book.picks.length > 0, next = dayName(b.date, 1);
+  const ask = !held ? t.bPick : (book.last ? t.bHeld : t.bWait).replace("{day}", next);
+  let last = "";
+  if (book.last) {
+    const l = book.last, n = l.above + l.below;
+    last = n ? t.bLast.replace("{day}", dayName(l.day)).replace("{above}", l.above).replace("{n}", n)
+        .replace("{verdict}", l.result === "win" ? t.bWin : l.result === "loss" ? t.bLoss : t.bDraw)
+      : t.bNone.replace("{day}", dayName(l.day));
+  }
+  const stats = book.played ? t.bStats.replace("{streak}", book.streak).replace("{best}", book.best)
+    .replace("{won}", book.won).replace("{played}", book.played) : "";
+  const hat = rankOf(book), up = nextRank(book), fallen = FALLS.some((r) => r[0] === hat);
+  const hint = hat === "bare" ? t.bHatFirst
+    : fallen ? (t.bRoasts[hat] || t.bHatFix).replace("{n}", book.cold).replace("{days}", t.days ? plural(book.cold, t.days) : "")
+    : up ? t.hatNext.replace("{n}", up) : t.hatTop;
+  const th = (g && g.theories) || {}, tks = b.tickers || {};
+  const rows = book.picks.map((p) => {
+    const one = th[p] || {}, now = tks[p] || {};
+    return { ticker: p, title: now.title || "", score: Number.isFinite(now.score) ? say(now.score) : "",
+             target: Number.isFinite(one.target) ? say(one.target) : "" };
+  });
+  // The marks of the last day that was counted, for the theories that were held that day: the ones still
+  // held first, in the order of the table, then any that has been changed for another since.
+  const was = (book.last && book.last.above + book.last.below && book.last.marks) || {};
+  const marks = [...book.picks.filter((p) => p in was), ...Object.keys(was).filter((p) => !book.picks.includes(p))]
+    .map((p) => ({ ticker: p, mark: was[p] }));
+  let share = t.bShare.replace("{name}", t.name).replace("{tickers}", book.picks.map((p) => prefix + p).join(" "));
+  if (book.last && book.last.above + book.last.below)
+    share += " " + t.bShareDay.replace("{above}", book.last.above).replace("{n}", book.last.above + book.last.below).replace("{day}", dayName(book.last.day));
+  if (book.streak >= 2) share += " " + t.bShareRun.replace("{n}", book.streak).replace("{days}", t.days ? plural(book.streak, t.days) : "");
+  share += " " + t.bShareAsk;
+  // the heads of the small table: the theory, the day the reading is for (short, as under the chart), and
+  // the target with the day it is for, so that nobody takes it for the target today's reading had
+  const heads = [t.bCols[0], dayName(b.date, 0, true), t.bCols[1] + " " + dayName(b.date, 1, true)];
+  return { ask, last, result: book.last ? book.last.result : null, stats, hat, rank: t.hats[hat], hint, rows, marks, heads, share,
+           canChange: held && book.changed !== b.date, changed: t.bChanged.replace("{day}", next) };
+}
+
 // ------------------------------------------------------------ the call tile
 // The books are kept in the browser's own storage, and read from it afresh every time. A reader may
 // have the page open twice (two tabs, or the two languages side by side): a copy kept on the page would
@@ -1008,8 +1270,8 @@ function pickSide(side) {
   saveBooks({ ...books, [state.lang]: placeCall(book, b.date, b.index, side) });
   drawCall(b, T[state.lang]);
 }
-async function shareCall() {
-  const s = state.share;
+// Share: the phone's own sheet where there is one, otherwise the line is copied and the button says so.
+async function shareLine(s, btn) {
   if (!s) return;
   if (navigator.share) {
     try { await navigator.share({ text: s.text, url: s.url }); return; } catch (e) { if (e && e.name === "AbortError") return; }
@@ -1029,11 +1291,161 @@ async function shareCall() {
     box.remove();
   }
   if (!copied) return;
-  const btn = $("call-share");
   btn.dataset.busy = "1";
   btn.textContent = T[state.lang].callCopied;
   setTimeout(() => { delete btn.dataset.busy; btn.textContent = T[state.lang].callShare; }, 1800);
 }
+function shareCall() { return shareLine(state.share, $("call-share")); }
+
+// ---------------------------------------------------------- the basket tile
+// The reader's basket is kept with the calls, in the same record in the browser, under a name of its own
+// for each language. While the reader is choosing, the choice lives on the page only (state.picking):
+// it becomes a basket when it is locked in.
+function basketNow() {
+  const latest = state.latest, b = latest && !latest.demo && latest.langs && latest.langs[state.lang], g = b && b.targets;
+  if (!g || !g.theories || !Array.isArray(g.days) || g.days[g.days.length - 1] !== b.date) return null;
+  const key = "basket:" + state.lang, books = loadBooks();
+  return { b, g, key, books, book: settleBasket(tidyBasket(books[key]), g), prefix: latest.prefix || "^" };
+}
+function drawBasket() {
+  const now = basketNow(), t = T[state.lang];
+  $("basket").hidden = !now;
+  if (!now) return;
+  const { b, g, key, books, book, prefix } = now;
+  if (JSON.stringify(book) !== JSON.stringify(books[key] || null) && (books[key] || book.picks.length))
+    saveBooks({ ...books, [key]: book });
+  const held = book.picks.length > 0, size = g.size || 5;
+  // A reader with no basket sees a short tile and one button. The list of theories is as long as two
+  // phone screens, and it opens only for a reader who asks for it.
+  const picking = state.picking, w = basketWords(book, b, g, t, prefix);
+  $("h-basket").textContent = t.basket;
+  $("basket-hat").replaceChildren(myHat(w.hat));
+  $("basket-rank").textContent = w.rank;
+  $("basket-stats").replaceChildren(...w.stats.split(" · ").flatMap((part, i) => (i ? [" · ", el("span", "", part)] : [el("span", "", part)])));
+  $("basket-stats").hidden = !w.stats;
+  $("basket-hint").textContent = w.hint;
+  const last = $("basket-last");
+  last.hidden = !w.last;
+  last.textContent = w.last;
+  last.className = "verdict" + (w.result === "win" ? " right" : w.result === "draw" ? " flat" : "");
+  // that day's marks, one for each theory that was held: up for one that landed above the target it had
+  const strip = $("basket-marks");
+  strip.hidden = !w.marks.length;
+  strip.replaceChildren(...w.marks.map((m) => {
+    const one = el("span", m.mark === "1" ? "up" : m.mark === "0" ? "down" : "muted", prefix + m.ticker + (m.mark === "-" ? " –" : ""));
+    one.setAttribute("role", "img");
+    one.setAttribute("aria-label", prefix + m.ticker + ": " + t.bMarks[m.mark === "1" ? 0 : m.mark === "0" ? 1 : 2]);
+    if (m.mark !== "-") one.appendChild(caret(m.mark === "1"));
+    return one;
+  }));
+  $("basket-ask").textContent = picking ? (held ? t.bSwap : t.bPick) : w.ask;
+
+  // the five that are held: today's reading, and the target for the next one
+  const list = $("basket-held");
+  list.hidden = !held || Boolean(picking);
+  list.replaceChildren();
+  if (!list.hidden) {
+    const head = el("div", "hrow hhead");
+    w.heads.forEach((c, i) => head.appendChild(el("span", i ? "n" : "", c)));
+    list.appendChild(head);
+    for (const r of w.rows) {
+      const row = el("div", "hrow"), name = el("span", "");
+      name.appendChild(el("span", "tk", prefix + r.ticker));
+      if (r.title && r.title.trim().toUpperCase() !== r.ticker) name.appendChild(el("span", "nm", " " + r.title));
+      row.append(name, el("span", "n muted", r.score || "–"), el("span", "n", r.target || "–"));
+      list.appendChild(row);
+    }
+  }
+
+  // The choice: every theory with today's reading and its target for the next one, under the same heads as
+  // the table of the held five. One that cannot be held is greyed out, unless it is held already.
+  const choice = $("basket-list");
+  choice.hidden = !picking;
+  choice.replaceChildren();
+  // Why a row is grey: too few readers on a usual day (it has a target all the same), or no target for the
+  // next reading (no number on one of the last days: a theory set aside for bots has none for a week).
+  let small = false, aimless = false;
+  if (picking) {
+    // the heads, once for every column of the list: the target's day stands on a line of its own
+    const day = w.heads[2].slice(t.bCols[1].length + 1), head = el("div", "phead");
+    for (let i = 0; i < 4; i++) {
+      const cell = el("div", "pcell"), aim = el("span", "n", t.bCols[1]);
+      aim.append(document.createElement("br"), day);
+      cell.append(el("span", "", w.heads[0]), el("span", "n", w.heads[1]), aim);
+      if (i) cell.setAttribute("aria-hidden", "true");
+      head.appendChild(cell);
+    }
+    choice.appendChild(head);
+    for (const r of basketChoice(book, b, g, t)) {
+      const btn = el("button", "prow");
+      btn.type = "button";
+      btn.dataset.ticker = r.ticker;
+      btn.setAttribute("aria-pressed", String(picking.set.includes(r.ticker)));
+      btn.setAttribute("aria-label", prefix + r.ticker + (r.title ? " " + r.title : "") + ": " + w.heads[1] + " " + (r.score || "–") + ", " + w.heads[2] + " " + (r.target || "–"));
+      btn.disabled = !r.free;
+      if (r.why === "small") small = true;
+      else if (r.why === "aimless") aimless = true;
+      btn.append(el("span", "tk", prefix + r.ticker), el("span", "nm", r.title), el("span", "n muted", r.score || "–"), el("span", "n", r.target || "–"));
+      choice.appendChild(btn);
+    }
+  }
+
+  const acts = $("basket-acts");
+  acts.replaceChildren();
+  acts.className = "calls" + (picking ? " afloat" : "");
+  const act = (what, label, cls, off) => {
+    const btn = el("button", "act" + (cls ? " " + cls : ""), label);
+    btn.type = "button";
+    btn.dataset.act = what;
+    btn.disabled = Boolean(off);
+    acts.appendChild(btn);
+  };
+  if (picking && !held) { act("done", t.bLock + " " + picking.set.length + "/" + size, "go", !fitsBasket([], picking.set, g)); act("cancel", t.bCancel); }
+  else if (picking) { act("done", t.bDone, "go", !fitsBasket(book.picks, picking.set, g)); act("cancel", t.bCancel); }
+  else if (!held) act("start", t.bStart, "go");
+  else act("change", t.bChange, "", !w.canChange);
+  const rule = $("basket-rule");
+  // under the buttons: why a row is grey (while choosing), or when the next change may be made (after one).
+  // A reader with no basket has made no change, and is told nothing about the next one.
+  rule.textContent = picking ? (small && aimless ? t.bGrey : small ? t.bSmall : aimless ? t.bNoAim : "").replace("{n}", g.floor)
+    : (held && !w.canChange ? w.changed : "");
+  rule.hidden = !rule.textContent;
+  $("basket-note").textContent = t.bNote;
+  const share = $("basket-share");
+  share.hidden = !held;
+  if (!share.dataset.busy) share.textContent = t.callShare;
+  const site = document.querySelector('meta[property="og:url"]');
+  state.shareBasket = { text: w.share, url: (site ? site.content : location.href.split("#")[0]) + (state.lang === "en" ? "" : state.lang + "/") };
+}
+function tapBasket(ev) {
+  const row = ev.target.closest(".prow"), btn = ev.target.closest(".act"), now = basketNow();
+  if (!now || (!row && !btn)) return;
+  const { b, g, key, books, book } = now, size = g.size || 5, wasChoosing = Boolean(state.picking);
+  if (row && state.picking && !row.disabled) {
+    const set = state.picking.set, at = set.indexOf(row.dataset.ticker);
+    if (at >= 0) set.splice(at, 1);
+    else if (set.length < size) set.push(row.dataset.ticker);
+  } else if (btn && btn.dataset.act === "start") {
+    if (!book.picks.length) state.picking = { set: [] };
+  } else if (btn && btn.dataset.act === "change") {
+    if (book.picks.length && book.changed !== b.date) state.picking = { set: book.picks.slice() };
+  } else if (btn && btn.dataset.act === "cancel") {
+    state.picking = null;
+  } else if (btn && btn.dataset.act === "done" && state.picking) {
+    const set = state.picking.set, same = set.length === book.picks.length && set.every((p) => book.picks.includes(p));
+    if (same) state.picking = null;
+    else if (fitsBasket(book.picks, set, g) && (!book.picks.length || book.changed !== b.date)) {
+      saveBooks({ ...books, [key]: holdBasket(book, set, b.date) });
+      state.picking = null;
+    }
+  }
+  drawBasket();
+  // The list is as long as two phone screens. When it closes, the rows the reader was looking at are gone
+  // and the screen is left on whatever stood below them, the chart as a rule, with the basket out of sight
+  // above. The tile is brought back to the top of the screen.
+  if (wasChoosing && !state.picking && $("basket").getBoundingClientRect().top < 0) $("basket").scrollIntoView({ block: "start" });
+}
+function shareBasket() { return shareLine(state.shareBasket, $("basket-share")); }
 
 // ------------------------------------------------------------------ render
 function render() {
@@ -1096,6 +1508,7 @@ function render() {
   status.textContent = state.failed ? t.error : latest ? t.missing : t.loading;
   for (const id of ["hero", "history", "board"]) $(id).hidden = !b;
   $("call").hidden = !b || Boolean(latest && latest.demo);   // a call on made-up numbers would be a made-up streak
+  drawBasket();                                               // hidden without real numbers that carry targets
   if (!b) return;
 
   $("reading").textContent = num(b.index);
@@ -1192,7 +1605,9 @@ for (const btn of document.querySelectorAll("[data-range]"))
 for (const btn of document.querySelectorAll(".pick"))
   btn.addEventListener("click", () => pickSide(btn.dataset.side));
 $("call-share").addEventListener("click", shareCall);
-window.addEventListener("hashchange", () => { state.lang = pickLang(); render(); });
+$("basket").addEventListener("click", tapBasket);
+$("basket-share").addEventListener("click", shareBasket);
+window.addEventListener("hashchange", () => { state.lang = pickLang(); state.picking = null; render(); });
 // the page open twice: when the other one writes the record, this one shows it at once
 window.addEventListener("storage", (ev) => { if (ev.key === BOOKS || ev.key === null) render(); });
 $("chart").addEventListener("pointermove", probe);
