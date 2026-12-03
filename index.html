@@ -203,6 +203,12 @@ td.title { color: var(--muted); min-width: 150px; }
 .mini { display: block; width: 100%; max-width: 64px; height: auto; margin: 2px 0 6px -6px; }
 .mini .arc { animation: none; }
 .follow { display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; }
+/* The same question asked at the moment it matters: under "Your call" once a call is in, and under
+   "My basket" once five are held. Quieter than the buttons of the game above it. */
+.nudge { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.nudge span { flex: 0 0 100%; }   /* the words on a line of their own, the buttons side by side under them */
+.nudge .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px; border-color: var(--rule); color: var(--ink); }
+.nudge .btn:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 .btn { display: inline-block; border: 1px solid var(--signal); color: var(--signal); border-radius: 10px; padding: 8px 14px; text-decoration: none; font-weight: 800; }
 .btn:hover { background: var(--signal); color: var(--ground); }
 footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
@@ -305,6 +311,7 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
       <button class="pick" type="button" id="call-up" data-side="up"></button>
       <button class="pick" type="button" id="call-down" data-side="down"></button>
     </div>
+    <p class="nudge" id="call-follow" hidden></p>
     <p class="muted small" id="call-note"></p>
   </section>
 
@@ -328,6 +335,7 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
     <div class="plist" id="basket-list" role="group" aria-labelledby="basket-ask" hidden></div>
     <div class="calls" id="basket-acts"></div>
     <p class="muted small" id="basket-rule" hidden></p>
+    <p class="nudge" id="basket-follow" hidden></p>
     <p class="muted small" id="basket-note"></p>
   </section>
 
@@ -465,6 +473,7 @@ const T = {
     highRecord: "Highest reading on record.", lowRecord: "Lowest reading on record.",
     runUp: "Up {n} days in a row.", runDown: "Down {n} days in a row.",
     follow: "Get the daily reading:", telegram: "Telegram", x: "X",
+    nudge: "Don't miss the next reading:",
     foot1: "Parody. Not financial advice.", foot2: "Data: Wikimedia pageviews, CC0.", code: "Method and data",
     loading: "Reading the instruments...", error: "No reading right now. Try again in a few minutes.",
     missing: "No reading for this language right now.",
@@ -541,6 +550,7 @@ const T = {
     highRecord: "Рекорд за всю историю замеров.", lowRecord: "Минимум за всю историю замеров.",
     runUp: "Рост {n}-й день подряд.", runDown: "Падение {n}-й день подряд.",
     follow: "Ежедневный замер:", telegram: "Telegram", x: "X",
+    nudge: "Не пропустите следующий замер:",
     foot1: "Пародия. Не инвестиционная рекомендация.", foot2: "Данные: просмотры страниц Wikimedia, CC0.", code: "Метод и данные",
     loading: "Снимаем показания...", error: "Замера сейчас нет. Попробуйте через несколько минут.",
     missing: "Для этого языка замера сейчас нет.",
@@ -1233,6 +1243,28 @@ function saveBooks(books) {
   if (!storeWorks) return;
   try { localStorage.setItem(BOOKS, JSON.stringify(books)); } catch (e) { storeWorks = false; /* on the page only from here on */ }
 }
+// Where to get the next reading, asked once on the page and only when a reader has something riding on it:
+// under "Your call" while a call is in, otherwise under "My basket" while five are held. The same addresses
+// as the line at the foot of the page. A reader with nothing at stake sees nothing, so the page a first
+// visitor meets is unchanged.
+const atStake = { call: false, five: false };
+function followLine() {
+  const t = T[state.lang], links = CONFIG.links[state.lang] || {}, shown = ["telegram", "x"].filter((k) => links[k]);
+  const where = atStake.call ? "call-follow" : atStake.five ? "basket-follow" : "";
+  for (const id of ["call-follow", "basket-follow"]) {
+    const p = $(id);
+    p.replaceChildren();
+    p.hidden = !(id === where && shown.length);
+    if (p.hidden) continue;
+    p.appendChild(el("span", "muted", t.nudge));
+    for (const k of shown) {
+      const a = el("a", "btn", t[k]);
+      a.href = links[k];
+      p.appendChild(a);
+    }
+  }
+}
+
 function drawCall(b, t) {
   const books = loadBooks();
   const before = JSON.stringify(books[state.lang] || null);
@@ -1257,6 +1289,8 @@ function drawCall(b, t) {
     btn.setAttribute("aria-pressed", String(w.picked === side));
   }
   $("call-note").textContent = t.callNote;
+  atStake.call = Boolean(w.picked);
+  followLine();
   const share = $("call-share");
   if (!share.dataset.busy) share.textContent = t.callShare;
   const site = document.querySelector('meta[property="og:url"]');
@@ -1411,6 +1445,8 @@ function drawBasket() {
     : (held && !w.canChange ? w.changed : "");
   rule.hidden = !rule.textContent;
   $("basket-note").textContent = t.bNote;
+  atStake.five = Boolean(held && !picking);
+  followLine();
   const share = $("basket-share");
   share.hidden = !held;
   if (!share.dataset.busy) share.textContent = t.callShare;
