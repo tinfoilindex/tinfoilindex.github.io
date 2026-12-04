@@ -235,6 +235,10 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
   th.n:nth-last-child(3), td.n:nth-last-child(3) { padding-right: 0; }
 }
 </style>
+<!-- Visits are counted, without cookies and without anything about the reader: a visit, and a tap on one
+     of a few buttons (see "counting" below). The counter runs on the real site only, never on a copy or a
+     preview, and it leaves alone a browser that asks not to be tracked. -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="dcbab5a8-2066-45a0-8048-18a97a900dbb" data-domains="tinfoilindex.github.io" data-do-not-track="true"></script>
 </head>
 <body>
 <main>
@@ -386,6 +390,7 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
   <footer>
     <span id="foot1">Parody. Not financial advice.</span>
     <span id="foot2">Data: Wikimedia pageviews, CC0.</span>
+    <span id="foot3">Visits are counted without cookies.</span>
   </footer>
 </main>
 
@@ -475,6 +480,7 @@ const T = {
     follow: "Get the daily reading:", telegram: "Telegram", x: "X",
     nudge: "Don't miss the next reading:",
     foot1: "Parody. Not financial advice.", foot2: "Data: Wikimedia pageviews, CC0.", code: "Method and data",
+    foot3: "Visits are counted without cookies.",
     loading: "Reading the instruments...", error: "No reading right now. Try again in a few minutes.",
     missing: "No reading for this language right now.",
     demo: "Demo numbers. Not a real reading.",
@@ -552,6 +558,7 @@ const T = {
     follow: "Ежедневный замер:", telegram: "Telegram", x: "X",
     nudge: "Не пропустите следующий замер:",
     foot1: "Пародия. Не инвестиционная рекомендация.", foot2: "Данные: просмотры страниц Wikimedia, CC0.", code: "Метод и данные",
+    foot3: "Посещения считаем без файлов cookie.",
     loading: "Снимаем показания...", error: "Замера сейчас нет. Попробуйте через несколько минут.",
     missing: "Для этого языка замера сейчас нет.",
     demo: "Демо-данные. Это не настоящий замер.",
@@ -1243,6 +1250,19 @@ function saveBooks(books) {
   if (!storeWorks) return;
   try { localStorage.setItem(BOOKS, JSON.stringify(books)); } catch (e) { storeWorks = false; /* on the page only from here on */ }
 }
+// ---------------------------------------------------------- counting
+// A counter without cookies counts visits, and a tap on a few buttons: a call made, five locked in, one
+// changed, Share, Follow. A count is a name and the page's language, nothing else: never which way a call
+// went and never which theories were picked. The counter's script may be missing, blocked or slow; the
+// page neither waits for it nor fails without it.
+function count(name) {
+  try {
+    if (!window.umami || typeof window.umami.track !== "function") return;
+    const sent = window.umami.track(name + "-" + state.lang);
+    if (sent && typeof sent.catch === "function") sent.catch(() => {});
+  } catch (e) { /* counting must never break the page */ }
+}
+
 // Where to get the next reading, asked once on the page and only when a reader has something riding on it:
 // under "Your call" while a call is in, otherwise under "My basket" while five are held. The same addresses
 // as the line at the foot of the page. A reader with nothing at stake sees nothing, so the page a first
@@ -1260,6 +1280,7 @@ function followLine() {
     for (const k of shown) {
       const a = el("a", "btn", t[k]);
       a.href = links[k];
+      a.addEventListener("click", () => count("follow-line-" + k));
       p.appendChild(a);
     }
   }
@@ -1301,6 +1322,7 @@ function pickSide(side) {
   if (!b || state.latest.demo) return;
   const books = loadBooks();
   const book = settleCall(tidyBook(books[state.lang]), b.spark || []);
+  if (!(book.open && book.open.base === b.date)) count("call");
   saveBooks({ ...books, [state.lang]: placeCall(book, b.date, b.index, side) });
   drawCall(b, T[state.lang]);
 }
@@ -1329,7 +1351,7 @@ async function shareLine(s, btn) {
   btn.textContent = T[state.lang].callCopied;
   setTimeout(() => { delete btn.dataset.busy; btn.textContent = T[state.lang].callShare; }, 1800);
 }
-function shareCall() { return shareLine(state.share, $("call-share")); }
+function shareCall() { count("share-call"); return shareLine(state.share, $("call-share")); }
 
 // ---------------------------------------------------------- the basket tile
 // The reader's basket is kept with the calls, in the same record in the browser, under a name of its own
@@ -1471,6 +1493,7 @@ function tapBasket(ev) {
     const set = state.picking.set, same = set.length === book.picks.length && set.every((p) => book.picks.includes(p));
     if (same) state.picking = null;
     else if (fitsBasket(book.picks, set, g) && (!book.picks.length || book.changed !== b.date)) {
+      count(book.picks.length ? "change" : "basket");
       saveBooks({ ...books, [key]: holdBasket(book, set, b.date) });
       state.picking = null;
     }
@@ -1481,7 +1504,7 @@ function tapBasket(ev) {
   // above. The tile is brought back to the top of the screen.
   if (wasChoosing && !state.picking && $("basket").getBoundingClientRect().top < 0) $("basket").scrollIntoView({ block: "start" });
 }
-function shareBasket() { return shareLine(state.shareBasket, $("basket-share")); }
+function shareBasket() { count("share-basket"); return shareLine(state.shareBasket, $("basket-share")); }
 
 // ------------------------------------------------------------------ render
 function render() {
@@ -1496,6 +1519,7 @@ function render() {
   $("h-how").textContent = t.how;
   $("legend").textContent = t.legend;
   $("foot1").textContent = t.foot1;
+  $("foot3").textContent = t.foot3;
   ["th-t", "th-n", "th-r", "th-c", "th-u"].forEach((id, i) => { $(id).textContent = t.cols[i]; });
   for (const btn of document.querySelectorAll("[data-lang]"))
     btn.setAttribute("aria-pressed", String(btn.dataset.lang === state.lang));
@@ -1518,6 +1542,7 @@ function render() {
   for (const k of shown) {
     const a = el("a", "btn", t[k]);
     a.href = links[k];
+    a.addEventListener("click", () => count("follow-foot-" + k));
     follow.appendChild(a);
   }
 
