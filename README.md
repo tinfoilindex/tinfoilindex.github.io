@@ -2,7 +2,7 @@
 
 How paranoid is the internet today? One number a day, from 0 to 100. 50 is a normal day.
 
-**The page: https://tinfoilindex.github.io**
+**The page: https://tinfoilindex.com**
 
 Daily readings: [Telegram, English](https://t.me/tinfoilindex), [Telegram, Russian](https://t.me/indexfolgi), [X](https://x.com/tinfoilindex).
 
@@ -23,7 +23,7 @@ It measures attention, not belief. Reading about lizard people does not make you
 - `out/latest.json`: the latest reading, with every theory's own reading and its target for the next one.
 - `out/history_en.csv` and `out/history_ru.csv`: every daily reading since December 2015.
 - `share_en.png` and `share_ru.png`: the picture a pasted link shows, redrawn with each reading.
-- `ru/`: the address for Russian readers, https://tinfoilindex.github.io/ru/. It opens the page in Russian.
+- `ru/`: the address for Russian readers, https://tinfoilindex.com/ru/. It opens the page in Russian.
 
 The files are updated automatically after each reading. A reading appears here once it has been posted to its Telegram channel. A day's reading comes the day after, because Wikipedia publishes a day's numbers the next morning (UTC). The page says when the next one is due.
 
