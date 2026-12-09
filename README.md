@@ -27,8 +27,10 @@ It measures attention, not belief. Reading about lizard people does not make you
 
 The files are updated automatically after each reading. A reading appears here once it has been posted to its Telegram channel. A day's reading comes the day after, because Wikipedia publishes a day's numbers the next morning (UTC). The page says when the next one is due.
 
-Under the reading you can call the next one: higher or lower. Your calls and your run of right ones are kept in your own browser. They are sent nowhere, and there is no account.
+Under the reading stands the way to the trading desk, a game of its own at https://tinfoilindex.grok.me. There you go long or short on the next reading, or buy a theory and hold it, with play money and no prizes.
 
-Under that you can hold a basket of five theories. Every theory gets a target for the next reading: where it usually lands from where it stands, judged by its own last year. When three of your five land above their targets, you win the day. It is for hats only, the basket is kept in your own browser, and a theory with fewer than 100 readers on a usual day cannot be held. Neither can one that had no number on one of the last days, until it has a target again.
+Under that you can call the next reading: higher or lower. Your calls and your run of right ones are kept in your own browser. They are sent nowhere, and there is no account.
+
+Below the call you can hold a basket of five theories. Every theory gets a target for the next reading: where it usually lands from where it stands, judged by its own last year. When three of your five land above their targets, you win the day. It is for hats only, the basket is kept in your own browser, and a theory with fewer than 100 readers on a usual day cannot be held. Neither can one that had no number on one of the last days, until it has a target again.
 
 Data: Wikimedia pageviews, CC0. Parody. Not financial advice.

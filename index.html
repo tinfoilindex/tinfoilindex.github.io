@@ -211,6 +211,10 @@ td.title { color: var(--muted); min-width: 150px; }
 .nudge .btn:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 .btn { display: inline-block; border: 1px solid var(--signal); color: var(--signal); border-radius: 10px; padding: 8px 14px; text-decoration: none; font-weight: 800; }
 .btn:hover { background: var(--signal); color: var(--ground); }
+/* The trading desk is a game of its own, at an address of its own. The page only shows the way there:
+   one tile under the reading, one button as big as a thumb needs. */
+.tag { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--signal); }
+#desk .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; }
 footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
 [hidden] { display: none !important; }
 /* Narrow screens. Each step drops or tightens something so that nothing ever has to
@@ -294,6 +298,16 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
       <p class="level" id="level"></p>
     </div>
     <p class="hero-foot"><span id="when"></span><span id="remark"></span><span class="next" id="next" hidden></span></p>
+  </section>
+
+  <section class="tile" id="desk" hidden aria-labelledby="h-desk">
+    <div class="row">
+      <h2 id="h-desk">Trading desk</h2>
+      <span class="tag" id="desk-tag"></span>
+    </div>
+    <p id="desk-ask"></p>
+    <div class="calls"><a class="btn" id="desk-open" href=""></a></div>
+    <p class="muted small" id="desk-note"></p>
   </section>
 
   <section class="tile" id="call" hidden aria-labelledby="h-call">
@@ -396,7 +410,8 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
 
 <script>
 // ---------------------------------------------------------------------------
-// Settings. Empty links are not shown.
+// Settings. Empty links are not shown. desk is the trading game, which lives at an address
+// of its own: the page shows a tile with the way there and nothing more.
 // The numbers come from out/latest.json, which sits next to this page on the public
 // site. repo ("owner/name") is the public repository that holds the page and the
 // numbers: the footer links to it, and the page reads the numbers straight from it
@@ -404,8 +419,8 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
 // ---------------------------------------------------------------------------
 const CONFIG = {
   links: {
-    en: { telegram: "https://t.me/tinfoilindex", x: "https://x.com/tinfoilindex" },
-    ru: { telegram: "https://t.me/indexfolgi" }
+    en: { telegram: "https://t.me/tinfoilindex", x: "https://x.com/tinfoilindex", desk: "https://tinfoilindex.grok.me" },
+    ru: { telegram: "https://t.me/indexfolgi", desk: "https://tinfoilindex.grok.me" }
   },
   repo: "tinfoilindex/tinfoilindex.github.io",
   branch: "HEAD",
@@ -418,6 +433,9 @@ const T = {
     when: "Reading for {date}", vs: "vs previous reading",
     next: "Next reading, for {day}:", nextAt: "{on} about {time}", nextOn: "on {date}",
     today: "today", tomorrow: "tomorrow", nextDue: "due any time now", nextLate: "running late", h12: true,
+    desk: "Trading desk", deskNew: "New", deskOpen: "Open the desk",
+    deskAsk: "Go long or short on tomorrow's reading. Or buy a theory and hold it.",
+    deskNote: "Play money. No prizes.",
     call: "Your call", callUp: "Higher", callDown: "Lower", callSideUp: "HIGHER", callSideDown: "LOWER",
     callAsk: "Next reading, for {day}: higher or lower than {value}?",
     callOpen: "Your call for {day}: {side} than {value}.",
@@ -491,6 +509,9 @@ const T = {
     when: "Замер за {date}", vs: "к прошлому замеру",
     next: "Следующий замер, за {day}:", nextAt: "{on} около {time}", nextOn: "{date}",
     today: "сегодня", tomorrow: "завтра", nextDue: "с минуты на минуту", nextLate: "задерживается",
+    desk: "Торговля", deskNew: "Новое", deskOpen: "Открыть игру",
+    deskAsk: "Откройте длинную или короткую позицию на завтрашний замер. Или купите теорию и держите её.",
+    deskNote: "На фольгу, не на деньги. Призов нет. Игра на английском.",
     call: "Ваш прогноз", callUp: "Выше", callDown: "Ниже", callSideUp: "ВЫШЕ", callSideDown: "НИЖЕ",
     callAsk: "Следующий замер, за {day}: выше или ниже, чем {value}?",
     callOpen: "Ваш прогноз на {day}: {side}, чем {value}.",
@@ -1252,7 +1273,7 @@ function saveBooks(books) {
 }
 // ---------------------------------------------------------- counting
 // A counter without cookies counts visits, and a tap on a few buttons: a call made, five locked in, one
-// changed, Share, Follow. A count is a name and the page's language, nothing else: never which way a call
+// changed, Share, Follow, the way to the trading desk. A count is a name and the page's language, nothing else: never which way a call
 // went and never which theories were picked. The counter's script may be missing, blocked or slow; the
 // page neither waits for it nor fails without it.
 function count(name) {
@@ -1568,6 +1589,13 @@ function render() {
   status.hidden = Boolean(b);
   status.textContent = state.failed ? t.error : latest ? t.missing : t.loading;
   for (const id of ["hero", "history", "board"]) $(id).hidden = !b;
+  $("desk").hidden = !b || !links.desk;                       // the way to the trading desk, shown with the reading
+  $("h-desk").textContent = t.desk;
+  $("desk-tag").textContent = t.deskNew;
+  $("desk-ask").textContent = t.deskAsk;
+  $("desk-open").textContent = t.deskOpen;
+  $("desk-open").href = links.desk || "";
+  $("desk-note").textContent = t.deskNote;
   $("call").hidden = !b || Boolean(latest && latest.demo);   // a call on made-up numbers would be a made-up streak
   drawBasket();                                               // hidden without real numbers that carry targets
   if (!b) return;
@@ -1665,6 +1693,7 @@ for (const btn of document.querySelectorAll("[data-range]"))
   btn.addEventListener("click", () => { state.range = Number(btn.dataset.range); showRange(); });
 for (const btn of document.querySelectorAll(".pick"))
   btn.addEventListener("click", () => pickSide(btn.dataset.side));
+$("desk-open").addEventListener("click", () => count("desk"));
 $("call-share").addEventListener("click", shareCall);
 $("basket").addEventListener("click", tapBasket);
 $("basket-share").addEventListener("click", shareBasket);
