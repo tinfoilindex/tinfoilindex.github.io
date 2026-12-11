@@ -23,277 +23,298 @@
  ],
  "langs": {
   "en": {
-   "date": "2026-12-09",
+   "date": "2026-12-10",
    "label": "English",
-   "index": 68.5,
-   "prev_date": "2026-12-08",
-   "prev": 66.0,
-   "change": 2.5,
+   "index": 74.6,
+   "prev_date": "2026-12-09",
+   "prev": 68.5,
+   "change": 6.1,
    "direction": "up",
-   "level": "alert",
-   "sigma": 0.78,
-   "run": 3,
+   "level": "paranoid",
+   "sigma": 1.08,
+   "run": 4,
    "high": {
-    "since": "2026-12-01",
-    "days": 8,
+    "since": "2026-11-30",
+    "days": 10,
     "record": false
    },
    "low": {
-    "since": "2026-12-08",
+    "since": "2026-12-09",
     "days": 1,
     "record": false
    },
    "basket": {
-    "scored": 25,
+    "scored": 26,
     "size": 26
    },
-   "aside": [
-    {
-     "ticker": "BIRD",
-     "title": "Birds Aren't Real",
-     "people": 5887,
-     "bots": 52738
-    }
-   ],
+   "aside": [],
    "odd": [],
    "driver": {
-    "ticker": "HOLO",
-    "title": "Hollow Earth",
-    "z": 2.96,
-    "usual": 1.46
+    "ticker": "DEAD",
+    "title": "Dead Internet theory",
+    "z": 7.17,
+    "usual": 8.91
    },
    "rising": [
     {
-     "ticker": "HOLO",
-     "score": 95.1,
-     "change": 16.5,
-     "from": 591,
-     "to": 706
+     "ticker": "DEAD",
+     "score": 98.2,
+     "change": 67.8,
+     "from": 1981,
+     "to": 21769
     },
     {
-     "ticker": "ILLU",
-     "score": 92.4,
-     "change": 5.4,
-     "from": 7421,
-     "to": 8299
+     "ticker": "HOLO",
+     "score": 98.2,
+     "change": 3.1,
+     "from": 706,
+     "to": 978
+    },
+    {
+     "ticker": "A51",
+     "score": 80.5,
+     "change": 13.7,
+     "from": 3564,
+     "to": 4110
     }
    ],
    "falling": [
     {
-     "ticker": "ANCI",
-     "score": 56.5,
-     "change": -23.2,
-     "from": 1378,
-     "to": 1026
+     "ticker": "NIBI",
+     "score": 62.9,
+     "change": -23.5,
+     "from": 510,
+     "to": 415
+    },
+    {
+     "ticker": "ILLU",
+     "score": 87.5,
+     "change": -4.9,
+     "from": 8299,
+     "to": 7285
+    },
+    {
+     "ticker": "ABDU",
+     "score": 44.5,
+     "change": -10.0,
+     "from": 1140,
+     "to": 994
     }
    ],
    "tickers": {
     "MOON": {
      "title": "Moon landing conspiracy theories",
-     "score": 49.5,
-     "prev": 44.8,
-     "change": 4.7,
-     "z": -0.02,
-     "usual": 0.99
+     "score": 51.0,
+     "prev": 49.5,
+     "change": 1.5,
+     "z": 0.04,
+     "usual": 1.02
     },
     "FLAT": {
      "title": "Modern flat Earth beliefs",
-     "score": 43.0,
-     "prev": 45.0,
-     "change": -2.0,
-     "z": -0.28,
-     "usual": 0.93
+     "score": 37.5,
+     "prev": 43.0,
+     "change": -5.5,
+     "z": -0.51,
+     "usual": 0.87
     },
     "CHEM": {
      "title": "Chemtrail conspiracy theory",
-     "score": 34.8,
-     "prev": 37.5,
-     "change": -2.7,
-     "z": -0.63,
-     "usual": 0.75
+     "score": 32.3,
+     "prev": 34.8,
+     "change": -2.5,
+     "z": -0.74,
+     "usual": 0.71
     },
     "REPT": {
      "title": "Reptilian conspiracy theory",
-     "score": 67.0,
-     "prev": 59.1,
-     "change": 7.9,
-     "z": 0.71,
-     "usual": 1.22
+     "score": 69.2,
+     "prev": 67.0,
+     "change": 2.2,
+     "z": 0.81,
+     "usual": 1.25
     },
     "A51": {
      "title": "Area 51",
-     "score": 66.8,
-     "prev": 60.3,
-     "change": 6.5,
-     "z": 0.7,
-     "usual": 1.15
+     "score": 80.5,
+     "prev": 66.8,
+     "change": 13.7,
+     "z": 1.42,
+     "usual": 1.32
     },
     "ROSW": {
      "title": "Roswell incident",
-     "score": 41.1,
-     "prev": 33.2,
-     "change": 7.9,
-     "z": -0.36,
-     "usual": 0.89
+     "score": 33.8,
+     "prev": 41.1,
+     "change": -7.3,
+     "z": -0.67,
+     "usual": 0.81
     },
     "UFO": {
      "title": "UFO conspiracy theories",
-     "score": 28.5,
-     "prev": 52.0,
-     "change": -23.5,
-     "z": -0.92,
-     "usual": 0.82
+     "score": 43.0,
+     "prev": 28.5,
+     "change": 14.5,
+     "z": -0.28,
+     "usual": 0.94
     },
     "ABDU": {
      "title": "Alien abduction",
-     "score": 54.5,
-     "prev": 43.8,
-     "change": 10.7,
-     "z": 0.18,
-     "usual": 1.05
+     "score": 44.5,
+     "prev": 54.5,
+     "change": -10.0,
+     "z": -0.22,
+     "usual": 0.94
     },
     "ILLU": {
      "title": "Illuminati",
-     "score": 92.4,
-     "prev": 87.0,
-     "change": 5.4,
-     "z": 2.5,
-     "usual": 1.77
+     "score": 87.5,
+     "prev": 92.4,
+     "change": -4.9,
+     "z": 1.95,
+     "usual": 1.56
     },
     "JFK": {
      "title": "JFK conspiracy theories",
-     "score": 64.8,
-     "prev": 59.6,
-     "change": 5.2,
-     "z": 0.61,
-     "usual": 1.25
+     "score": 59.6,
+     "prev": 64.8,
+     "change": -5.2,
+     "z": 0.39,
+     "usual": 1.15
     },
     "MKU": {
      "title": "MKUltra",
-     "score": 38.0,
-     "prev": 33.6,
-     "change": 4.4,
-     "z": -0.49,
-     "usual": 0.84
+     "score": 34.5,
+     "prev": 38.0,
+     "change": -3.5,
+     "z": -0.64,
+     "usual": 0.8
     },
     "HAARP": {
      "title": "HAARP",
-     "score": 32.7,
-     "prev": 31.9,
-     "change": 0.8,
-     "z": -0.72,
-     "usual": 0.81
+     "score": 19.9,
+     "prev": 32.7,
+     "change": -12.8,
+     "z": -1.39,
+     "usual": 0.66
     },
     "BERM": {
      "title": "Bermuda Triangle",
-     "score": 20.9,
-     "prev": 28.7,
-     "change": -7.8,
-     "z": -1.33,
-     "usual": 0.84
+     "score": 16.0,
+     "prev": 20.9,
+     "change": -4.9,
+     "z": -1.66,
+     "usual": 0.81
     },
     "MIB": {
      "title": "Men in black",
-     "score": 35.4,
-     "prev": 41.6,
-     "change": -6.2,
-     "z": -0.6,
-     "usual": 0.93
+     "score": 47.3,
+     "prev": 35.4,
+     "change": 11.9,
+     "z": -0.11,
+     "usual": 0.99
     },
     "PHIL": {
      "title": "Philadelphia Experiment",
-     "score": 48.8,
-     "prev": 47.8,
-     "change": 1.0,
-     "z": -0.05,
-     "usual": 0.98
+     "score": 43.3,
+     "prev": 48.8,
+     "change": -5.5,
+     "z": -0.27,
+     "usual": 0.91
+    },
+    "BIRD": {
+     "title": "Birds Aren't Real",
+     "score": 74.1,
+     "prev": null,
+     "change": null,
+     "z": 1.05,
+     "usual": 1.28
     },
     "SIM": {
      "title": "Simulation hypothesis",
-     "score": 46.3,
-     "prev": 54.0,
-     "change": -7.7,
-     "z": -0.15,
-     "usual": 0.98
+     "score": 58.2,
+     "prev": 46.3,
+     "change": 11.9,
+     "z": 0.33,
+     "usual": 1.05
     },
     "HOLO": {
      "title": "Hollow Earth",
-     "score": 95.1,
-     "prev": 78.6,
-     "change": 16.5,
-     "z": 2.96,
-     "usual": 1.46
+     "score": 98.2,
+     "prev": 95.1,
+     "change": 3.1,
+     "z": 4.0,
+     "usual": 2.13
     },
     "ANCI": {
      "title": "Ancient astronauts",
-     "score": 56.5,
-     "prev": 79.7,
-     "change": -23.2,
-     "z": 0.26,
-     "usual": 1.07
+     "score": 53.7,
+     "prev": 56.5,
+     "change": -2.8,
+     "z": 0.15,
+     "usual": 1.04
     },
     "MJ12": {
      "title": "Majestic 12",
-     "score": 21.1,
-     "prev": 17.8,
-     "change": 3.3,
-     "z": -1.32,
-     "usual": 0.69
+     "score": 23.9,
+     "prev": 21.1,
+     "change": 2.8,
+     "z": -1.16,
+     "usual": 0.72
     },
     "TART": {
      "title": "Tartarian Empire",
-     "score": 25.4,
-     "prev": 25.2,
-     "change": 0.2,
-     "z": -1.08,
-     "usual": 0.78
+     "score": 29.5,
+     "prev": 25.4,
+     "change": 4.1,
+     "z": -0.87,
+     "usual": 0.82
     },
     "DEAD": {
      "title": "Dead Internet theory",
-     "score": 30.4,
-     "prev": 26.3,
-     "change": 4.1,
-     "z": -0.83,
-     "usual": 0.78
+     "score": 98.2,
+     "prev": 30.4,
+     "change": 67.8,
+     "z": 4.0,
+     "usual": 8.91
     },
     "HELI": {
      "title": "Black helicopter",
-     "score": 62.0,
-     "prev": 83.8,
-     "change": -21.8,
-     "z": 0.49,
-     "usual": 1.08
+     "score": 35.2,
+     "prev": 62.0,
+     "change": -26.8,
+     "z": -0.61,
+     "usual": 0.91
     },
     "CROP": {
      "title": "Crop circle",
-     "score": 38.2,
-     "prev": 35.7,
-     "change": 2.5,
-     "z": -0.48,
-     "usual": 0.84
+     "score": 36.8,
+     "prev": 38.2,
+     "change": -1.4,
+     "z": -0.54,
+     "usual": 0.82
     },
     "NIBI": {
      "title": "Nibiru cataclysm",
-     "score": 86.4,
-     "prev": 75.4,
-     "change": 11.0,
-     "z": 1.85,
-     "usual": 1.36
+     "score": 62.9,
+     "prev": 86.4,
+     "change": -23.5,
+     "z": 0.53,
+     "usual": 1.09
     },
     "BIGF": {
      "title": "Bigfoot",
-     "score": 71.9,
-     "prev": 68.4,
-     "change": 3.5,
-     "z": 0.94,
-     "usual": 1.16
+     "score": 65.5,
+     "prev": 71.9,
+     "change": -6.4,
+     "z": 0.64,
+     "usual": 1.11
     }
    },
    "targets": {
     "size": 5,
     "floor": 100,
     "days": [
-     "2026-11-10",
      "2026-11-11",
      "2026-11-12",
      "2026-11-13",
@@ -322,183 +343,179 @@
      "2026-12-06",
      "2026-12-07",
      "2026-12-08",
-     "2026-12-09"
+     "2026-12-09",
+     "2026-12-10"
     ],
     "theories": {
      "MOON": {
       "hold": true,
-      "target": 46.3,
-      "was": 43.1,
-      "marks": "001111010110100111011001011111"
+      "target": 48.3,
+      "was": 46.3,
+      "marks": "011110101101001110110010111111"
      },
      "FLAT": {
       "hold": true,
-      "target": 41.2,
+      "target": 37.3,
       "was": 41.2,
-      "marks": "010101111101010001111001001111"
+      "marks": "101011111010100011110010011110"
      },
      "CHEM": {
       "hold": true,
-      "target": 34.1,
-      "was": 37.9,
-      "marks": "-10011001101101101010101000110"
+      "target": 31.6,
+      "was": 34.1,
+      "marks": "100110011011011010101010001100"
      },
      "REPT": {
       "hold": true,
-      "target": 65.2,
-      "was": 57.6,
-      "marks": "101010110101111000010000011011"
+      "target": 67.6,
+      "was": 65.2,
+      "marks": "010101101011110000100000110111"
      },
      "A51": {
       "hold": true,
-      "target": 61.6,
-      "was": 55.4,
-      "marks": "110110111110110011011010110101"
+      "target": 73.5,
+      "was": 61.6,
+      "marks": "101101111101100110110101101011"
      },
      "ROSW": {
       "hold": true,
-      "target": 40.7,
-      "was": 33.2,
-      "marks": "010110000111100001001011010101"
+      "target": 33.6,
+      "was": 40.7,
+      "marks": "101100001111000010010110101010"
      },
      "UFO": {
-      "hold": false,
-      "target": null,
+      "hold": true,
+      "target": 40.1,
       "was": null,
-      "marks": "100101110110110000101110------"
+      "marks": "00101110110110000101110-------"
      },
      "ABDU": {
       "hold": true,
-      "target": 50.9,
-      "was": 39.9,
-      "marks": "011011110110110100111000011111"
+      "target": 39.0,
+      "was": 50.9,
+      "marks": "110111101101101001110000111110"
      },
      "ILLU": {
       "hold": true,
-      "target": 88.0,
-      "was": 82.3,
-      "marks": "100110011000110001010011011111"
+      "target": 81.8,
+      "was": 88.0,
+      "marks": "001100110001100010100110111110"
      },
      "JFK": {
       "hold": true,
-      "target": 65.8,
-      "was": 62.1,
-      "marks": "1111010001111110---01111101001"
+      "target": 59.9,
+      "was": 65.8,
+      "marks": "111010001111110---011111010010"
      },
      "MKU": {
       "hold": true,
-      "target": 36.3,
-      "was": 32.6,
-      "marks": "101100110001010011011111100101"
+      "target": 32.9,
+      "was": 36.3,
+      "marks": "011001100010100110111111001010"
      },
      "HAARP": {
       "hold": true,
-      "target": 33.4,
-      "was": 32.8,
-      "marks": "001010101011000110111000100010"
+      "target": 21.2,
+      "was": 33.4,
+      "marks": "010101010110001101110001000100"
      },
      "BERM": {
       "hold": true,
-      "target": 28.5,
-      "was": 34.6,
-      "marks": "000000000100001000000001010000"
+      "target": 24.2,
+      "was": 28.5,
+      "marks": "000000001000010000000010100000"
      },
      "MIB": {
       "hold": true,
-      "target": 36.0,
-      "was": 41.1,
-      "marks": "110000100111111001101010010010"
+      "target": 40.3,
+      "was": 36.0,
+      "marks": "100001001111110011010100100101"
      },
      "PHIL": {
       "hold": true,
-      "target": 43.2,
-      "was": 41.5,
-      "marks": "000011001010010001111101100111"
+      "target": 40.7,
+      "was": 43.2,
+      "marks": "000110010100100011111011001111"
      },
      "BIRD": {
       "hold": false,
       "target": null,
       "was": null,
-      "marks": "000101011111010---------0011--"
+      "marks": "00101011111010---------0011---"
      },
      "SIM": {
       "hold": true,
-      "target": 43.7,
-      "was": 45.6,
-      "marks": "001000010111111110011101100111"
+      "target": 46.9,
+      "was": 43.7,
+      "marks": "010000101111111100111011001111"
      },
      "HOLO": {
       "hold": true,
-      "target": 61.4,
-      "was": 49.3,
-      "marks": "110110110111111011001010011011"
+      "target": 75.1,
+      "was": 61.4,
+      "marks": "101101101111110110010100110111"
      },
      "ANCI": {
       "hold": true,
-      "target": 54.8,
-      "was": 72.8,
-      "marks": "100111001111000000101110000110"
+      "target": 54.2,
+      "was": 54.8,
+      "marks": "001110011110000001011100001100"
      },
      "MJ12": {
       "hold": true,
-      "target": 21.6,
-      "was": 19.7,
-      "marks": "000010110000101100001100100101"
+      "target": 23.8,
+      "was": 21.6,
+      "marks": "000101100001011000011001001011"
      },
      "TART": {
       "hold": true,
-      "target": 25.6,
-      "was": 26.1,
-      "marks": "010100100111100111101000010100"
+      "target": 28.1,
+      "was": 25.6,
+      "marks": "101001001111001111010000101001"
      },
      "DEAD": {
       "hold": true,
-      "target": 28.8,
-      "was": 25.6,
-      "marks": "011110111011001000001101001101"
+      "target": 94.0,
+      "was": 28.8,
+      "marks": "111101110110010000011010011011"
      },
      "HELI": {
       "hold": true,
-      "target": 57.5,
-      "was": 63.9,
-      "marks": "011111011001011010011100110110"
+      "target": 45.1,
+      "was": 57.5,
+      "marks": "111110110010110100111001101100"
      },
      "CROP": {
       "hold": true,
-      "target": 36.0,
-      "was": 35.3,
-      "marks": "111110111001101000101010100101"
+      "target": 35.7,
+      "was": 36.0,
+      "marks": "111101110011010001010101001011"
      },
      "NIBI": {
       "hold": true,
-      "target": 64.3,
-      "was": 54.7,
-      "marks": "101111111010111110110101000011"
+      "target": 53.2,
+      "was": 64.3,
+      "marks": "011111110101111101101010000110"
      },
      "BIGF": {
       "hold": true,
-      "target": 72.2,
-      "was": 70.3,
-      "marks": "001100111111111100100101000101"
+      "target": 66.5,
+      "was": 72.2,
+      "marks": "011001111111111001001010001010"
      }
     }
    },
    "desk": {
     "next": {
-     "day": "2026-12-10",
-     "price": 62.5
+     "day": "2026-12-11",
+     "price": 68.5
     },
     "after": {
-     "day": "2026-12-11",
-     "early": 60.3,
-     "closes": "2026-12-11T00:00:00Z"
+     "day": "2026-12-12",
+     "early": 64.9,
+     "closes": "2026-12-12T00:00:00Z"
     },
     "past": [
-     [
-      "2026-08-12",
-      17.9,
-      19.6
-     ],
      [
       "2026-08-13",
       17.5,
@@ -1093,14 +1110,15 @@
       "2026-12-09",
       61.2,
       68.5
+     ],
+     [
+      "2026-12-10",
+      62.5,
+      74.6
      ]
     ]
    },
    "spark": [
-    [
-     "2026-08-12",
-     19.6
-    ],
     [
      "2026-08-13",
      16.9
@@ -1576,6 +1594,10 @@
     [
      "2026-12-09",
      68.5
+    ],
+    [
+     "2026-12-10",
+     74.6
     ]
    ]
   },
@@ -3114,5 +3136,9 @@
     ]
    ]
   }
+ },
+ "spread": {
+  "date": "2026-12-10",
+  "en_minus_ru": 49.4
  }
 }
