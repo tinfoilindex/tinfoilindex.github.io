@@ -27,7 +27,7 @@ It measures attention, not belief. Reading about lizard people does not make you
 
 The files are updated automatically after each reading. A reading appears here once it has been posted to its Telegram channel. A day's reading comes the day after, because Wikipedia publishes a day's numbers the next morning (UTC). The page says when the next one is due.
 
-Under the reading stands the way to the trading desk, a game of its own at https://tinfoilindex.grok.me. There you go long or short on the next reading, or buy a theory and hold it, with play money and no prizes.
+Under the reading stands the way to the trading desk, a game on a page of its own, https://tinfoilindex.com/desk/. There you go long or short on the next reading, or buy a theory and hold it, with play money and no prizes.
 
 Under that you can call the next reading: higher or lower. Your calls and your run of right ones are kept in your own browser. They are sent nowhere, and there is no account.
 
