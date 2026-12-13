@@ -215,6 +215,10 @@ td.title { color: var(--muted); min-width: 150px; }
    one tile under the reading, one button as big as a thumb needs. */
 .tag { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--signal); }
 #desk .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; }
+/* Where calls are made on the desk, "Your call" is the way there. Its mark stands beside the heading, with
+   Share kept at the far end of the row, and its one link is as big as a thumb needs. */
+#call .tag { margin-right: auto; }
+#call .calls .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; }
 footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
 [hidden] { display: none !important; }
 /* Narrow screens. Each step drops or tightens something so that nothing ever has to
@@ -313,6 +317,7 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
   <section class="tile" id="call" hidden aria-labelledby="h-call">
     <div class="row">
       <h2 id="h-call">Your call</h2>
+      <span class="tag" id="call-tag" hidden></span>
       <button class="share" type="button" id="call-share"></button>
     </div>
     <div class="me">
@@ -325,10 +330,13 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
     </div>
     <p class="verdict" id="call-last" hidden></p>
     <p id="call-ask"></p>
+    <p class="muted small" id="call-early" hidden></p>
     <div class="calls" role="group" aria-labelledby="call-ask">
       <button class="pick" type="button" id="call-up" data-side="up"></button>
       <button class="pick" type="button" id="call-down" data-side="down"></button>
+      <a class="btn" id="call-desk" href="" hidden></a>
     </div>
+    <p class="muted small" id="call-moved" hidden></p>
     <p class="nudge" id="call-follow" hidden></p>
     <p class="muted small" id="call-note"></p>
   </section>
@@ -416,12 +424,17 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
 // site. repo ("owner/name") is the public repository that holds the page and the
 // numbers: the footer links to it, and the page reads the numbers straight from it
 // if its own folder does not answer.
+// callsOnDesk names the languages whose index is also published hour by hour (the running number, for the
+// desk to show). There a call taken on this page could be read off that number, because the day in question
+// is already running when the page asks about it. So in those languages "Your call" takes no call: it sends
+// the reader to the desk, where a call closes before its day begins.
 // ---------------------------------------------------------------------------
 const CONFIG = {
   links: {
     en: { telegram: "https://t.me/tinfoilindex", x: "https://x.com/tinfoilindex", desk: "desk/" },
     ru: { telegram: "https://t.me/indexfolgi", desk: "desk/" }
   },
+  callsOnDesk: { en: true },
   repo: "tinfoilindex/tinfoilindex.github.io",
   branch: "HEAD",
   dataBase: ""
@@ -455,6 +468,19 @@ const T = {
     roasts: { ball: "{n} wrong in a row. The hat is now a ball.", leak: "{n} wrong in a row. The signals are getting in.",
       sheep: "{n} wrong in a row. Full 5G, no questions asked.", fed: "{n} wrong in a row. Nobody is this wrong by accident." },
     hatNext: "Next hat at a streak of {n}.", hatTop: "Nobody calls it this well without inside help.",
+    // where calls are made on the desk (CONFIG.callsOnDesk): the tile is a door to the desk, in the desk's own terms
+    // (not one of the doors for a language's links, which publish_site.py makes)
+    door: { tag: "On the desk", wdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      ask: "{day}: higher or lower than the desk's price?",
+      early: "Early price {early}. Your price is set with the next reading.",
+      go: "Make your call",
+      close: "Calls close {when} your time, before that day begins.", at: "{on} at {time}", midnight: "tonight at midnight",
+      shut: "Calls open again with the next reading.", shutAt: "Calls open again with the next reading, {when}.",
+      why: "Calls for {day} closed when that day began (00:00 UTC). Practice works on the desk at any hour.",
+      plain: "Higher or lower? Calls are made on the trading desk.",
+      waits: "It still gets its answer here. New calls are made on the desk.",
+      moved: "Calls have moved to the desk, where they close before the day begins. Your hat now follows your record there.",
+      before: "Your record before the move: {stats}." },
     // My basket: five theories of the reader's own, each against its target
     basket: "My basket", bCols: ["Theory", "Target"],
     bPick: "Pick five theories. Each has a target for the next reading, and three above target wins the day.",
@@ -988,6 +1014,78 @@ function callWords(book, b, t) {
   return { ask, picked: open ? open.side : null, last, result: book.last ? book.last.result : null, stats, share,
            hat, rank: t.hats[hat], hint };
 }
+// Where calls are made on the desk (CONFIG.callsOnDesk) the tile takes no call of its own, and the four
+// functions below give it its words. Like the rest of this block they touch nothing on the page.
+//
+// What the desk is taking calls for, read off the reading's own desk block the way the desk reads it
+// (game/src/lib/tinfoil.ts, parseDesk, and game/src/lib/desk.ts, tradingOpen), so that the tile and the desk
+// can never disagree on whether calls are open. null: the block names no day that can be called.
+function deskCall(desk, now) {
+  const a = desk && typeof desk === "object" ? desk.after : null;
+  if (!a || typeof a !== "object" || typeof a.day !== "string" || !ISO_DAY.test(a.day)) return null;
+  if (typeof a.closes !== "string" || a.closes.trim() === "") return null;
+  if (typeof a.early !== "number" || !Number.isFinite(a.early)) return null;
+  const closes = Date.parse(a.closes);
+  if (!Number.isFinite(closes)) return null;
+  return { day: a.day, early: a.early, closes, open: now < closes };
+}
+// The record the desk keeps in this browser, read the way the desk reads it back (game/src/lib/desk.ts,
+// adopt): what the desk would not accept counts as no record at all. The tile's hat is the desk's hat, so
+// both must make the same record of the same saved text.
+function deskRecord(x) {
+  const book = emptyBook();
+  if (!x || typeof x !== "object" || (x.v !== 1 && x.v !== 2)) return book;
+  const whole = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null);
+  const streak = whole(x.streak), best = whole(x.best), right = whole(x.right), total = whole(x.total), cold = whole(x.cold);
+  if (streak === null || best === null || right === null || total === null) return book;
+  if (x.v === 2 && (whole(x.free) === null || whole(x.bailouts) === null || !Array.isArray(x.trades))) return book;
+  return { ...book, streak, best: Math.max(best, streak), right: Math.min(right, total), played: total, cold: cold === null ? 0 : cold };
+}
+// When calls close, in the reader's own time: "tomorrow at 8 am", "today at 7 pm". Where that moment is the
+// reader's own midnight it is said in words, because "12 am" is read both ways.
+function closeWhen(closes, now, t) {
+  const due = new Date(closes);
+  const dayNo = (x) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5;
+  const ahead = dayNo(due) - dayNo(now);
+  if (ahead === 1 && due.getHours() === 0 && due.getMinutes() === 0) return t.door.midnight;
+  const on = ahead === 0 ? t.today : ahead === 1 ? t.tomorrow
+    : t.nextOn.replace("{date}", due.getDate() + " " + t.months[due.getMonth()]);
+  return t.door.at.replace("{on}", on).replace("{time}", clock(due.getHours(), due.getMinutes(), t));
+}
+// The words of the tile where calls are made on the desk. old is the reader's record on this page, from
+// before the move. rec is their record on the desk: the hat, its hint, the count and the share line are the
+// desk's. now is a Date. when says when the next reading is due ("today about 10 pm") and is empty where the
+// page does not know the hour.
+// A reader with nothing on the desk yet keeps the sight of what they had here: the answer to their last call,
+// and the count. A call made here before the move still gets its answer, and says so.
+function doorWords(old, rec, b, now, when, t) {
+  const d = t.door, call = deskCall(b.desk, now.getTime());
+  const dayName = (iso) => {
+    const [y, m, dd] = iso.split("-").map(Number), x = new Date(Date.UTC(y, m - 1, dd));
+    return d.wdays[x.getUTCDay()] + " " + x.getUTCDate() + " " + t.months[x.getUTCMonth()];
+  };
+  const mine = callWords(old, b, t);
+  const words = callWords({ ...rec, open: null, last: null }, b, t);
+  let small = "", go = t.deskOpen, note = t.deskNote;
+  if (call && call.open) {
+    words.ask = d.ask.replace("{day}", dayName(call.day));
+    small = d.early.replace("{early}", roundUp(call.early, 1).replace(".", t.dec));
+    go = d.go;
+    note = d.close.replace("{when}", closeWhen(call.closes, now, t)) + " " + t.deskNote;
+  } else if (call) {
+    words.ask = when ? d.shutAt.replace("{when}", when) : d.shut;
+    small = d.why.replace("{day}", dayName(call.day));
+  } else words.ask = d.plain;
+  const waiting = old.open && old.open.base === b.date ? old.open : null;
+  const newcomer = !rec.played && !rec.streak;
+  const keep = Boolean(old.last && (newcomer || old.last.day === b.date));
+  words.picked = waiting ? waiting.side : null;
+  words.last = keep ? mine.last : "";
+  words.result = keep ? old.last.result : null;
+  const moved = waiting ? mine.ask + " " + d.waits
+    : newcomer && (old.last || old.played) ? d.moved + (old.played ? " " + d.before.replace("{stats}", mine.stats) : "") : "";
+  return { words, tag: d.tag, small, go, moved, note, until: call && call.open ? call.closes : 0 };
+}
 
 // ------------------------------------------------------------ chart points
 // What the chart draws for each range. This block touches nothing on the page, so
@@ -1271,6 +1369,14 @@ function saveBooks(books) {
   if (!storeWorks) return;
   try { localStorage.setItem(BOOKS, JSON.stringify(books)); } catch (e) { storeWorks = false; /* on the page only from here on */ }
 }
+// The desk keeps a record of its own in this browser, under a name of its own. Where calls are made on the
+// desk the tile shows that record. The page reads it and never writes it.
+const DESK_SAVE = "tinfoil-index-hl-v1";
+function readDeskSave() {
+  let text = null;
+  try { text = localStorage.getItem(DESK_SAVE); } catch (e) { return null; }
+  try { return JSON.parse(text); } catch (e) { return null; }
+}
 // ---------------------------------------------------------- counting
 // A counter without cookies counts visits, and a tap on a few buttons: a call made, five locked in, one
 // changed, Share, Follow, the way to the trading desk. A count is a name and the page's language, nothing else: never which way a call
@@ -1307,14 +1413,42 @@ function followLine() {
   }
 }
 
+// Calls are made on the desk where the settings say so for this language, the desk has an address and the
+// tile has its words. Never on made-up numbers: the tile is not shown at all then.
+function callsOnDesk() {
+  const links = CONFIG.links[state.lang] || {};
+  return Boolean(CONFIG.callsOnDesk[state.lang] && links.desk && T[state.lang].door && !(state.latest && state.latest.demo));
+}
+// When the next reading is due, in two parts: ["Next reading, for 12 Dec:", "today about 10 pm"]. The hour
+// comes from the page's head, where the site job writes it. Without it there is nothing to say (null). It is
+// read in this one place, for the line under the reading and for the tile, which says when calls open again.
+function nextParts(b, t) {
+  const hours = document.querySelector('meta[name="tinfoil:arrives"]');
+  const arrives = arrivals(hours ? hours.content : "")[state.lang];
+  return arrives ? nextReading(b.date, arrives, new Date(), t) : null;
+}
+// Whether calls are open changes at a moment of its own, when the day in question begins. The tile is drawn
+// again at that moment, and when the page comes back into view: a phone may have slept through it, and a
+// reader coming back from the desk may bring a new record.
+let doorTimer = 0;
+function redrawCall() {
+  const latest = state.latest, b = latest && latest.langs && latest.langs[state.lang];
+  if (b && !latest.demo) drawCall(b, T[state.lang]);
+}
+
 function drawCall(b, t) {
   const books = loadBooks();
   const before = JSON.stringify(books[state.lang] || null);
   const book = settleCall(tidyBook(books[state.lang]), b.spark || []);
   if (JSON.stringify(book) !== before && (books[state.lang] || book.open || book.last))
     saveBooks({ ...books, [state.lang]: book });
-  const w = callWords(book, b, t);
+  // where calls are made on the desk the tile is the way there, and wears the reader's record on the desk
+  const due = nextParts(b, t);
+  const door = callsOnDesk() ? doorWords(book, deskRecord(readDeskSave()), b, new Date(), due ? due[1] : "", t) : null;
+  const w = door ? door.words : callWords(book, b, t);
   $("h-call").textContent = t.call;
+  $("call-tag").hidden = !door;
+  $("call-tag").textContent = door ? door.tag : "";
   $("call-hat").replaceChildren(myHat(w.hat));
   $("call-rank").textContent = w.rank;
   $("call-stats").replaceChildren(...w.stats.split(" · ").flatMap((part, i) => (i ? [" · ", el("span", "", part)] : [el("span", "", part)])));
@@ -1325,14 +1459,25 @@ function drawCall(b, t) {
   last.textContent = w.last;
   last.className = "verdict" + (w.result === "right" ? " right" : w.result === "flat" ? " flat" : "");
   $("call-ask").textContent = w.ask;
+  $("call-early").hidden = !(door && door.small);
+  $("call-early").textContent = door ? door.small : "";
   for (const [id, side, label] of [["call-up", "up", t.callUp], ["call-down", "down", t.callDown]]) {
     const btn = $(id);
+    btn.hidden = Boolean(door);                                // the desk takes the calls: no buttons for one here
     btn.replaceChildren(caret(side === "up"), document.createTextNode(label));
     btn.setAttribute("aria-pressed", String(w.picked === side));
   }
-  $("call-note").textContent = t.callNote;
+  const go = $("call-desk");
+  go.hidden = !door;
+  go.textContent = door ? door.go : "";
+  go.href = door ? CONFIG.links[state.lang].desk : "";
+  $("call-moved").hidden = !(door && door.moved);
+  $("call-moved").textContent = door ? door.moved : "";
+  $("call-note").textContent = door ? door.note : t.callNote;
   atStake.call = Boolean(w.picked);
   followLine();
+  clearTimeout(doorTimer);
+  if (door && door.until) doorTimer = setTimeout(redrawCall, Math.min(Math.max(door.until - Date.now(), 0) + 1000, 2147483647));
   const share = $("call-share");
   if (!share.dataset.busy) share.textContent = t.callShare;
   const site = document.querySelector('meta[property="og:url"]');
@@ -1341,6 +1486,7 @@ function drawCall(b, t) {
 function pickSide(side) {
   const b = state.latest && state.latest.langs && state.latest.langs[state.lang];
   if (!b || state.latest.demo) return;
+  if (callsOnDesk()) return;                                   // the desk takes the calls there: this page takes none
   const books = loadBooks();
   const book = settleCall(tidyBook(books[state.lang]), b.spark || []);
   if (!(book.open && book.open.base === b.date)) count("call");
@@ -1589,7 +1735,7 @@ function render() {
   status.hidden = Boolean(b);
   status.textContent = state.failed ? t.error : latest ? t.missing : t.loading;
   for (const id of ["hero", "history", "board"]) $(id).hidden = !b;
-  $("desk").hidden = !b || !links.desk;                       // the way to the trading desk, shown with the reading
+  $("desk").hidden = !b || !links.desk || callsOnDesk();      // the way to the trading desk, shown with the reading; where calls are made on the desk, "Your call" is that way
   $("h-desk").textContent = t.desk;
   $("desk-tag").textContent = t.deskNew;
   $("desk-ask").textContent = t.deskAsk;
@@ -1614,9 +1760,7 @@ function render() {
   $("level").className = "level" + (b.level === "paranoid" || b.level === "maximum" ? " loud" : "");
   $("when").textContent = t.when.replace("{date}", dateWords(b.date));
   $("remark").textContent = remarks(b)[0] || "";
-  const hours = document.querySelector('meta[name="tinfoil:arrives"]');
-  const arrives = arrivals(hours ? hours.content : "")[state.lang];
-  const next = $("next"), parts = arrives ? nextReading(b.date, arrives, new Date(), t) : null;
+  const next = $("next"), parts = nextParts(b, t);
   next.hidden = !parts;
   next.replaceChildren(...(parts ? [document.createTextNode(parts[0] + " "), el("span", "", parts[1])] : []));
   if (!latest.demo) drawCall(b, t);
@@ -1693,13 +1837,17 @@ for (const btn of document.querySelectorAll("[data-range]"))
   btn.addEventListener("click", () => { state.range = Number(btn.dataset.range); showRange(); });
 for (const btn of document.querySelectorAll(".pick"))
   btn.addEventListener("click", () => pickSide(btn.dataset.side));
-$("desk-open").addEventListener("click", () => count("desk"));
+for (const id of ["desk-open", "call-desk"])                  // one name for the way to the desk, from whichever tile shows it
+  $(id).addEventListener("click", () => count("desk"));
 $("call-share").addEventListener("click", shareCall);
 $("basket").addEventListener("click", tapBasket);
 $("basket-share").addEventListener("click", shareBasket);
 window.addEventListener("hashchange", () => { state.lang = pickLang(); state.picking = null; render(); });
 // the page open twice: when the other one writes the record, this one shows it at once
-window.addEventListener("storage", (ev) => { if (ev.key === BOOKS || ev.key === null) render(); });
+window.addEventListener("storage", (ev) => { if (ev.key === BOOKS || ev.key === DESK_SAVE || ev.key === null) render(); });
+// back in view, or back from the desk by the browser's own Back: the hour or the desk's record may have moved on
+document.addEventListener("visibilitychange", () => { if (!document.hidden && callsOnDesk()) redrawCall(); });
+window.addEventListener("pageshow", (ev) => { if (ev.persisted && callsOnDesk()) redrawCall(); });
 $("chart").addEventListener("pointermove", probe);
 $("chart").addEventListener("pointerdown", probe);
 $("chart").addEventListener("pointerleave", () => { $("cursor").hidden = true; $("readout").textContent = state.idle; });
