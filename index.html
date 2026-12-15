@@ -464,6 +464,8 @@ const T = {
       one: "First layer", two: "Snug fit", three: "Strapped in", four: "Double foil", five: "Antenna up",
       six: "Fully wrapped", seven: "Signal-proof", eight: "Vindicated", nine: "All-seeing", ten: "Confirmed reptilian" },
     hatFirst: "One right call earns your first layer.", hatFix: "A wrong call dented it. One right call fixes it.",
+    // a dented hat with no wrong call behind it: the desk ends a streak when a trade is closed early
+    hatMend: "One right call fixes it.",
     // what a run of wrong calls gets to hear, by hat
     roasts: { ball: "{n} wrong in a row. The hat is now a ball.", leak: "{n} wrong in a row. The signals are getting in.",
       sheep: "{n} wrong in a row. Full 5G, no questions asked.", fed: "{n} wrong in a row. Nobody is this wrong by accident." },
@@ -553,6 +555,7 @@ const T = {
       one: "Первый слой", two: "Сидит плотно", three: "На ремешке", four: "Двойная фольга", five: "С антенной",
       six: "Полная обмотка", seven: "Непробиваемый", eight: "А я говорил", nine: "Всевидящий", ten: "Подтверждённый рептилоид" },
     hatFirst: "Один верный прогноз, и у вас первый слой.", hatFix: "Промах её помял. Один верный прогноз всё исправит.",
+    hatMend: "Один верный прогноз всё исправит.",
     roasts: { ball: "{n} {misses} подряд. Шапочка теперь шарик.", leak: "{n} {misses} подряд. Сигнал уже проходит.",
       sheep: "{n} {misses} подряд. Полный 5G, вопросов нет.", fed: "{n} {misses} подряд. Случайно так не ошибаются." },
     hatNext: "Следующая шапочка: серия {n}.", hatTop: "Настолько точно без своих людей не угадывают.",
@@ -1009,6 +1012,7 @@ function callWords(book, b, t) {
   const share = t.shareHead.replace("{name}", t.name).replace("{value}", say(b.index)).replace("{level}", t.levels[b.level] || "") + " " + tail;
   const hat = rankOf(book), up = nextRank(book), fallen = FALLS.some((r) => r[0] === hat);
   const hint = hat === "bare" ? t.hatFirst
+    : hat === "dent" && !book.cold ? t.hatMend   // no streak and no wrong call either: an early close on the desk, or an old record
     : fallen ? (t.roasts[hat] || t.hatFix).replace("{n}", book.cold).replace("{misses}", t.misses ? plural(book.cold, t.misses) : "")
     : up ? t.hatNext.replace("{n}", up) : t.hatTop;
   return { ask, picked: open ? open.side : null, last, result: book.last ? book.last.result : null, stats, share,
