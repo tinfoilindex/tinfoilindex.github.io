@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 in paranoia · Tinfoil Index</title>
+<meta name="description" content="How paranoid was the internet in 2026? One number for every day of the year, from Wikipedia attention to conspiracy theories. 50 is a normal day. A parody index.">
+<meta property="og:title" content="2026 in paranoia">
+<meta property="og:description" content="How paranoid was the internet in 2026? One number for every day. 50 is a normal day.">
+<!-- What a pasted link shows. publish_site.py draws the picture from the readings the site shows and adds
+     the day to its two addresses below, because Telegram, X and the rest keep a picture by its address. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tinfoil Index">
+<meta property="og:url" content="https://tinfoilindex.com/2026/">
+<meta property="og:image" content="https://tinfoilindex.com/year_2026_en.png?d=2026-12-16">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2026 in paranoia: every day of the year on the Tinfoil Index">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tinfoilindex.com/year_2026_en.png?d=2026-12-16">
+<meta name="theme-color" content="#101214">
+<link rel="canonical" href="https://tinfoilindex.com/2026/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 9 216 216'%3E%3Crect x='12' y='9' width='216' height='216' rx='44' fill='%23101214'/%3E%3Cpolygon points='76,176 120,58 164,176' fill='%23B3BAC3'/%3E%3Cpath d='M36 176H54L62 162L70 176H76L120 58L164 176H204' fill='none' stroke='%23FFD21F' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  /* The site's one visual world: a market terminal at night. Mono type, foil greys, and a single yellow
+     signal colour that only marks "loud". */
+  --ground: #101214;
+  --tile: #181B1F;
+  --line: #2B3036;
+  --rule: #4A525C;
+  --ink: #F2F3F1;
+  --muted: #A6ADB6;
+  --signal: #FFD21F;
+  --silver: #AEB5BF;
+  --bar: #6F7883;
+  --mono: "JetBrains Mono NL", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+}
+@font-face { font-family: "JetBrains Mono NL"; font-weight: 500; font-display: swap;
+  src: url("../assets/fonts/JetBrainsMonoNL-Medium.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono NL"; font-weight: 800; font-display: swap;
+  src: url("../assets/fonts/JetBrainsMonoNL-ExtraBold.ttf") format("truetype"); }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 500 15px/1.5 var(--mono); }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 56px; display: grid; gap: 16px; }
+h1, h2, p, ol, ul { margin: 0; }
+h1 { font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: .01em; }
+h2 { font-size: 13px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:hover { color: var(--signal); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 4px; }
+.muted { color: var(--muted); }
+.loud { color: var(--signal); }
+.small { font-size: 13px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--signal); }
+header { display: grid; gap: 8px; }
+#year { display: grid; gap: 16px; }
+.tile { background: var(--tile); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 16px; display: grid; gap: 10px; min-width: 0;
+  overflow-wrap: anywhere; }   /* a name too long for its line is broken, never pushed out of the tile */
+.hero { border-color: var(--signal); }
+.big { font-size: 64px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.row { display: flex; align-items: baseline; gap: 6px 18px; flex-wrap: wrap; }
+.num { font-weight: 800; font-variant-numeric: tabular-nums; }
+.days { list-style: none; padding: 0; display: grid; gap: 10px; }
+.days li { display: grid; grid-template-columns: 2ch 1fr auto; column-gap: 10px; align-items: baseline; }
+.days .why { grid-column: 2 / 4; }
+.strip { display: block; width: 100%; height: 132px; }
+.months { display: grid; grid-template-columns: repeat(12, 1fr); font-size: 11px; color: var(--muted); text-align: center; }
+.bars { display: grid; gap: 6px; }
+.bars div { display: grid; grid-template-columns: 5ch 1fr 5ch; column-gap: 8px; align-items: center; font-size: 13px; }
+.bars i { display: block; height: 10px; border-radius: 2px; background: var(--bar); min-width: 2px; }
+.bars .loudbar i { background: var(--signal); }
+.bars .now { color: var(--ink); font-weight: 800; }
+.split { display: flex; height: 14px; border-radius: 3px; overflow: hidden; background: var(--line); }
+.split i { display: block; height: 100%; }
+.key { display: grid; gap: 4px; font-size: 13px; }
+.key p { display: grid; grid-template-columns: 15px 4ch 1fr auto; column-gap: 6px; align-items: baseline; }
+.key b { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+.name { font-size: 22px; font-weight: 800; line-height: 1.2; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 10px;
+  border: 1px solid var(--rule); color: var(--ink); text-decoration: none; font: inherit; background: none; cursor: pointer; }
+.btn.main { background: var(--signal); border-color: var(--signal); color: #101214; font-weight: 800; }
+.btn.main:hover { color: #101214; filter: brightness(1.08); }
+footer { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+[hidden] { display: none !important; }
+@media (max-width: 420px) { .big { font-size: 56px; } h1 { font-size: 26px; } }
+</style>
+<!-- Visits are counted, without cookies and without anything about the reader, as on the site's main page.
+     The counter runs on the real site only and leaves alone a browser that asks not to be tracked. -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="dcbab5a8-2066-45a0-8048-18a97a900dbb" data-domains="tinfoilindex.com,www.tinfoilindex.com,tinfoilindex.github.io" data-do-not-track="true"></script>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← Tinfoil Index</a>
+  <header>
+    <h1>2026 in paranoia</h1>
+    <p class="muted">How paranoid was the internet in 2026? One number for every day, from what people read on Wikipedia about conspiracy theories. 50 is a normal day.</p>
+  </header>
+
+  <p id="wait" class="muted">Reading the year…</p>
+  <p id="fail" class="muted" hidden>The year's numbers could not be loaded. Please try again in a moment.</p>
+
+  <div id="year" hidden>
+    <section class="tile hero" aria-labelledby="h-one">
+      <h2 id="h-one">The year in one number</h2>
+      <div class="row">
+        <p class="big" id="mean"></p>
+        <p><span class="num" id="mean-level"></span> <span class="muted">on average</span></p>
+      </div>
+      <p class="small" id="counted"></p>
+      <p class="small muted" id="last-year" hidden></p>
+    </section>
+
+    <section class="tile" aria-labelledby="h-days">
+      <h2 id="h-days">Every day of the year</h2>
+      <svg class="strip" id="strip" viewBox="0 0 366 100" preserveAspectRatio="none" role="img"></svg>
+      <div class="months" aria-hidden="true"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+      <p class="small muted"><span class="dot" style="background:#FFD21F"></span>73 and up: paranoid or more. The line is 50, a normal day.</p>
+    </section>
+
+    <section class="tile" aria-labelledby="h-top">
+      <h2 id="h-top">The most paranoid days</h2>
+      <ol class="days" id="top"></ol>
+      <p class="small muted">Days at least a week apart, so one loud week is counted once.</p>
+    </section>
+
+    <section class="tile" aria-labelledby="h-calm">
+      <h2 id="h-calm">The calmest day</h2>
+      <ol class="days" id="calm"></ol>
+    </section>
+
+    <section class="tile" aria-labelledby="h-moves">
+      <h2 id="h-moves">The biggest moves in a day</h2>
+      <ol class="days" id="moves"></ol>
+    </section>
+
+    <section class="tile" aria-labelledby="h-levels">
+      <h2 id="h-levels">How the days fell</h2>
+      <div class="split" id="split" aria-hidden="true"></div>
+      <div class="key" id="key"></div>
+      <p class="small" id="runs"></p>
+    </section>
+
+    <section class="tile" aria-labelledby="h-theory" id="theory-tile">
+      <h2 id="h-theory">Theory of the year</h2>
+      <p class="name" id="theory"></p>
+      <p class="small" id="theory-line"></p>
+      <ol class="days" id="theories"></ol>
+      <p class="small" id="spike"></p>
+      <p class="small muted">"Hottest" is the theory furthest above its own normal that day, allowing for how much each one usually swings. It says what people read, not what they believe.</p>
+    </section>
+
+    <section class="tile" aria-labelledby="h-months">
+      <h2 id="h-months">Month by month</h2>
+      <div class="bars" id="months"></div>
+      <p class="small" id="months-line"></p>
+    </section>
+
+    <section class="tile" aria-labelledby="h-years" id="years-tile" hidden>
+      <h2 id="h-years">Against other years</h2>
+      <div class="bars" id="years"></div>
+      <p class="small" id="years-line"></p>
+    </section>
+
+    <section class="tile" aria-label="Share and more">
+      <p id="final" class="small"></p>
+      <div class="links">
+        <a class="btn main" id="share" target="_blank" rel="noopener">Share on X</a>
+        <a class="btn" href="../">Today's reading</a>
+        <a class="btn" href="../desk/">Play the desk</a>
+      </div>
+    </section>
+
+    <p class="small muted" id="sponsor">This page has room for one sponsor. Write to <a href="mailto:tinfoilindex@gmail.com?subject=Sponsor%3A%202026%20in%20paranoia">tinfoilindex@gmail.com</a>.</p>
+  </div>
+
+  <footer>
+    <span>Parody. Not financial advice.</span>
+    <span>Data: Wikimedia pageviews, CC0.</span>
+    <span>Visits are counted without cookies.</span>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// One year of the index on one page. Everything shown is worked out here, in the reader's browser, from two files
+// the site publishes: the year's readings with each day's hottest theory (out/year_2026_en.json) and the whole
+// history of the index (out/history_en.csv). Both hold posted readings only, so this page can never run ahead of
+// the channel. Nothing is sent anywhere, and nothing is kept in the browser.
+const YEAR = 2026, LANG = "en";
+const SITE = "https://tinfoilindex.com/2026/";
+// the levels of the index, as tinfoil_index.py has them (a test compares the two)
+const LEVELS = [[88, "maximum", "MAXIMUM"], [73, "paranoid", "PARANOID"], [50, "alert", "ALERT"], [0, "calm", "CALM"]];
+const LEVEL_COLOURS = { calm: "#4A525C", alert: "#8A939E", paranoid: "#FFD21F", maximum: "#FFF0A8" };
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const EPISODES = 5, EPISODE_GAP = 7;   // the most paranoid days: five, at least a week apart
+const MONTH_MIN_DAYS = 7;              // a month is named loudest or calmest only with this many readings
+const YEAR_MIN_DAYS = 300;             // a year is ranked against others only with this many readings
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+// Numbers are rounded the way the whole site rounds them: a half goes up, read off the number as it is written
+// (2.05 is 2.1). The function is the main page's own, letter for letter; a test compares the two.
+function roundUp(v, nd) {
+  const a = Math.abs(v);
+  const n = Math.round(Number(a + "e" + nd));
+  return Number.isFinite(n) ? (n / Math.pow(10, nd)).toFixed(nd) : a.toFixed(nd);
+}
+const tenths = (v) => Math.round(Number(roundUp(v, 1) + "e1")) * (v < 0 ? -1 : 1);   // 71.4 -> 714
+const say = (t) => (t / 10).toFixed(1);                       // 944 -> "94.4"
+const signed = (t) => (t > 0 ? "+" : t < 0 ? "−" : "") + (Math.abs(t) / 10).toFixed(1);
+const mean = (list) => Math.floor(list.reduce((a, b) => a + b, 0) / list.length + 0.5);   // in tenths, halves up
+const levelOf = (t) => LEVELS.find((l) => t >= l[0] * 10) || LEVELS[LEVELS.length - 1];
+const stamp = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+const dayNo = (iso) => Math.round((stamp(iso) - Date.UTC(+iso.slice(0, 4), 0, 1)) / 86400000);   // 0 for 1 Jan
+const dayWords = (iso) => `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]}`;                  // "20 Feb"
+const dayLong = (iso) => `${WEEKDAYS[new Date(stamp(iso)).getUTCDay()]} ${dayWords(iso)}`;          // "Fri 20 Feb"
+const times = (u) => `${roundUp(u, 1)}x its usual attention`;
+const plural = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
+const ordinal = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+
+// Every fact on the page, from the year's file alone. Sums are done in tenths, as whole numbers.
+function yearFacts(block) {
+  const days = block.days.map((d) => ({ day: d[0], t: tenths(d[1]), ticker: d[2], usual: d[3], at: stamp(d[0]) })).sort((a, b) => a.at - b.at);
+  const name = (ticker) => (ticker ? (block.titles && block.titles[ticker]) || "^" + ticker : null);
+  const levels = { calm: 0, alert: 0, paranoid: 0, maximum: 0 };
+  for (const d of days) levels[levelOf(d.t)[1]] += 1;
+  // the most paranoid days: highest first, the earlier day on a tie, at least a week between any two
+  const ranked = [...days].sort((a, b) => b.t - a.t || a.at - b.at), top = [];
+  for (const d of ranked) { if (top.every((p) => Math.abs(d.at - p.at) >= EPISODE_GAP * 86400000)) top.push(d); if (top.length === EPISODES) break; }
+  const calm = [...days].sort((a, b) => a.t - b.t || a.at - b.at)[0];
+  // moves from one day to the next: only where both days have a reading
+  let rise = null, fall = null;
+  for (let i = 1; i < days.length; i++) {
+    if (days[i].at - days[i - 1].at !== 86400000) continue;
+    const move = { from: days[i - 1], to: days[i], by: days[i].t - days[i - 1].t };
+    if (move.by > 0 && (!rise || move.by > rise.by)) rise = move;
+    if (move.by < 0 && (!fall || move.by < fall.by)) fall = move;
+  }
+  // the longest stretch of days in a row that pass a test
+  const stretch = (test) => { let best = null, start = null, n = 0;
+    days.forEach((d, i) => { const joined = i > 0 && d.at - days[i - 1].at === 86400000;
+      if (!test(d)) { n = 0; return; } if (!joined || n === 0) { start = d; n = 0; } n += 1;
+      if (!best || n > best.n) best = { n, from: start, to: d }; });
+    return best; };
+  // the theory that was the day's hottest most often, and the biggest multiple any day's hottest theory had
+  const counts = {};
+  for (const d of days) if (d.ticker) counts[d.ticker] = (counts[d.ticker] || 0) + 1;
+  const theories = Object.keys(counts).map((t) => ({ ticker: t, name: name(t), n: counts[t] })).sort((a, b) => b.n - a.n || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const spike = days.filter((d) => d.ticker && typeof d.usual === "number").sort((a, b) => b.usual - a.usual || a.at - b.at)[0] || null;
+  const months = MONTHS.map((_, m) => { const list = days.filter((d) => +d.day.slice(5, 7) === m + 1).map((d) => d.t); return list.length ? { month: m, n: list.length, mean: mean(list) } : null; }).filter(Boolean);
+  const judged = months.filter((m) => m.n >= MONTH_MIN_DAYS);
+  return { year: block.year, n: days.length, through: days[days.length - 1].day, final: days[days.length - 1].day === `${block.year}-12-31`,
+    mean: mean(days.map((d) => d.t)), levels, top, calm, rise, fall, quiet: stretch((d) => d.t < 500), loudRun: stretch((d) => d.t >= 730),
+    theories, lead: theories.filter((t) => t.n === theories[0].n), spike, months, loudest: [...judged].sort((a, b) => b.mean - a.mean || a.month - b.month)[0] || null,
+    calmest: [...judged].sort((a, b) => a.mean - b.mean || a.month - b.month)[0] || null, days, name };
+}
+
+// The other years, from the history file: the average of each year that has enough readings.
+function otherYears(csv, year) {
+  const by = {};
+  for (const line of csv.replace(/^\uFEFF/, "").split(/\r?\n/).slice(1)) {
+    const [day, value] = line.split(","); if (!/^\d{4}-\d\d-\d\d$/.test(day || "") || value === "" || isNaN(+value)) continue;
+    (by[day.slice(0, 4)] = by[day.slice(0, 4)] || []).push(tenths(+value));
+  }
+  const years = Object.keys(by).map((y) => ({ year: +y, n: by[y].length, mean: mean(by[y]) })).filter((y) => y.n >= YEAR_MIN_DAYS).sort((a, b) => a.year - b.year);
+  const mine = years.find((y) => y.year === year);
+  const rank = mine ? [...years].sort((a, b) => b.mean - a.mean || a.year - b.year).findIndex((y) => y.year === year) + 1 : null;
+  return { years, rank, before: years.find((y) => y.year === year - 1) || null };
+}
+
+function dayRow(n, d, facts, value, extra) {
+  const li = el("li");
+  li.appendChild(el("span", "muted", n == null ? "" : String(n)));
+  li.appendChild(el("span", "", d.day ? dayLong(d.day) : ""));
+  const v = el("span", "num" + (value.loud ? " loud" : ""), value.text); li.appendChild(v);
+  const why = el("span", "why small muted", extra); if (extra) li.appendChild(why);
+  return li;
+}
+const hottest = (d, facts) => (d.ticker ? `Hottest: ${facts.name(d.ticker)}` + (typeof d.usual === "number" ? `, ${times(d.usual)}` : "") : "");
+const valueOf = (d) => { const l = levelOf(d.t); return { text: `${say(d.t)} ${l[2]}`, loud: l[0] >= 73 }; };
+
+function draw(facts, others) {
+  const soFar = facts.final ? "" : " so far";
+  $("mean").textContent = say(facts.mean);
+  const lvl = levelOf(facts.mean); $("mean-level").textContent = lvl[2]; $("mean-level").className = "num" + (lvl[0] >= 73 ? " loud" : "");
+  $("counted").textContent = `${plural(facts.n, "day")} counted, through ${dayLong(facts.through)}.`;
+  if (others && others.before) { $("last-year").hidden = false; $("last-year").textContent = `${YEAR - 1} averaged ${say(others.before.mean)}.`; }
+
+  // every day as one bar; a day without a reading stays empty
+  const svg = $("strip"), NS = "http://www.w3.org/2000/svg";
+  svg.replaceChildren();
+  const add = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  for (const d of facts.days) add("rect", { x: dayNo(d.day) + 0.08, y: 100 - d.t / 10, width: 0.84, height: d.t / 10, fill: d.t >= 730 ? "#FFD21F" : "#6F7883" });
+  add("line", { x1: 0, x2: 366, y1: 50, y2: 50, stroke: "#A6ADB6", "stroke-width": 1, "stroke-dasharray": "3 3", "vector-effect": "non-scaling-stroke" });
+  svg.setAttribute("aria-label", `A bar for each of ${plural(facts.n, "day")} of ${YEAR}. Highest: ${say(facts.top[0].t)} on ${dayWords(facts.top[0].day)}. Lowest: ${say(facts.calm.t)} on ${dayWords(facts.calm.day)}.`);
+
+  $("top").replaceChildren(...facts.top.map((d, i) => dayRow(i + 1, d, facts, valueOf(d), hottest(d, facts))));
+  $("calm").replaceChildren(dayRow(null, facts.calm, facts, valueOf(facts.calm), hottest(facts.calm, facts)));
+  const moves = [];
+  if (facts.rise) moves.push(dayRow("▲", facts.rise.to, facts, { text: signed(facts.rise.by), loud: true }, `From ${say(facts.rise.from.t)} to ${say(facts.rise.to.t)}. ${hottest(facts.rise.to, facts)}`.trim()));
+  if (facts.fall) moves.push(dayRow("▼", facts.fall.to, facts, { text: signed(facts.fall.by), loud: false }, `From ${say(facts.fall.from.t)} to ${say(facts.fall.to.t)}.`));
+  $("moves").replaceChildren(...moves);
+
+  const order = ["calm", "alert", "paranoid", "maximum"], words = { calm: ["CALM", "below 50"], alert: ["ALERT", "50 to 72"], paranoid: ["PARANOID", "73 to 87"], maximum: ["MAXIMUM", "88 and up"] };
+  $("split").replaceChildren(...order.filter((k) => facts.levels[k]).map((k) => { const i = el("i"); i.style.width = (facts.levels[k] / facts.n * 100) + "%"; i.style.background = LEVEL_COLOURS[k]; return i; }));
+  $("key").replaceChildren(...order.map((k) => { const p = el("p"); const dot = el("span", "dot"); dot.style.background = LEVEL_COLOURS[k]; p.appendChild(dot); p.appendChild(el("b", "", String(facts.levels[k]))); p.appendChild(el("span", "", words[k][0])); p.appendChild(el("span", "muted", words[k][1])); return p; }));
+  const runs = [];
+  if (facts.quiet) runs.push(`Longest calm stretch: ${plural(facts.quiet.n, "day")} below 50` + (facts.quiet.n > 1 ? `, ${dayWords(facts.quiet.from.day)} to ${dayWords(facts.quiet.to.day)}.` : `, ${dayWords(facts.quiet.from.day)}.`));
+  if (facts.loudRun) runs.push(`Longest loud stretch: ${plural(facts.loudRun.n, "day")} at 73 or more` + (facts.loudRun.n > 1 ? `, ${dayWords(facts.loudRun.from.day)} to ${dayWords(facts.loudRun.to.day)}.` : `, ${dayWords(facts.loudRun.from.day)}.`));
+  $("runs").textContent = runs.join(" ");
+
+  if (facts.theories.length) {
+    // theories level at the top share the title: none of them was hottest "more often than any other" alone
+    const lead = facts.lead, names = lead.map((t) => t.name), days = plural(lead[0].n, "day");
+    $("theory").textContent = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+    $("theory-line").textContent = facts.theories.length === 1 ? `The day's hottest theory on ${days}${soFar}.`
+      : lead.length === 1 ? `The day's hottest theory on ${days}${soFar}, more often than any other.` : `Each was the day's hottest theory on ${days}${soFar}, more often than any other.`;
+    $("theories").replaceChildren(...facts.theories.slice(lead.length, lead.length + 4).map((t, i) => { const li = el("li"); li.appendChild(el("span", "muted", String(lead.length + 1 + i))); li.appendChild(el("span", "", t.name)); li.appendChild(el("span", "num", plural(t.n, "day"))); return li; }));
+    $("spike").textContent = facts.spike ? `Biggest spike by a day's hottest theory: ${facts.name(facts.spike.ticker)}, ${times(facts.spike.usual)} on ${dayWords(facts.spike.day)}.` : "";
+  } else $("theory-tile").hidden = true;
+
+  const bars = (rows, top) => rows.map((r) => { const d = el("div", r.cls || ""); d.appendChild(el("span", r.now ? "now" : "muted", r.label)); const b = el("i"); b.style.width = Math.max(1, r.t / top * 100) + "%"; d.appendChild(b); d.appendChild(el("span", "num", say(r.t))); return d; });
+  $("months").replaceChildren(...bars(facts.months.map((m) => ({ label: MONTHS[m.month], t: m.mean, cls: m.mean >= 730 ? "loudbar" : "" })), 1000));
+  const last = facts.months[facts.months.length - 1];      // the month the year has reached: said to be unfinished until its last day is in
+  $("months-line").textContent = [facts.loudest && facts.calmest && facts.loudest.month !== facts.calmest.month
+    ? `Loudest month: ${MONTH_NAMES[facts.loudest.month]}, ${say(facts.loudest.mean)} on average. Calmest: ${MONTH_NAMES[facts.calmest.month]}, ${say(facts.calmest.mean)}.` : "",
+    +facts.through.slice(8, 10) < new Date(Date.UTC(facts.year, last.month + 1, 0)).getUTCDate() ? `${MONTH_NAMES[last.month]} has ${plural(last.n, "day")} so far.` : ""].filter(Boolean).join(" ");
+
+  if (others && others.years.length > 1 && others.rank) {
+    $("years-tile").hidden = false;
+    $("years").replaceChildren(...bars(others.years.map((y) => ({ label: String(y.year), t: y.mean, now: y.year === YEAR, cls: y.mean >= 730 ? "loudbar" : "" })), 1000));
+    const n = others.years.length, r = others.rank;
+    $("years-line").textContent = `By its average, ${YEAR} is${soFar ? " so far" : ""} the ${r === 1 ? "loudest" : r === n ? "calmest" : ordinal(r) + " loudest"} of the ${n} years on record.`;
+  }
+
+  $("final").textContent = facts.final ? `Final: all ${plural(facts.n, "day")} of ${YEAR} are counted.`
+    : `Not final yet. This page is brought up to date every day, until the reading for 31 Dec is in.`;
+  const text = `${YEAR} in paranoia: the internet averaged ${say(facts.mean)} on the Tinfoil Index${soFar}. Most paranoid day: ${dayWords(facts.top[0].day)} (${say(facts.top[0].t)}). Calmest: ${dayWords(facts.calm.day)} (${say(facts.calm.t)}). Parody.`;
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(SITE + "?utm_source=share");
+  $("share").onclick = () => { try { if (window.umami && typeof window.umami.track === "function") window.umami.track("year-share-" + LANG); } catch (e) { /* counting never gets in the way */ } };
+  $("wait").hidden = true; $("year").hidden = false;
+}
+
+async function get(path, kind) {
+  const ask = new AbortController(), clock = setTimeout(() => ask.abort(), 8000);
+  try { const r = await fetch(path, { cache: "no-store", signal: ask.signal }); if (!r.ok) throw new Error(String(r.status)); return kind === "json" ? await r.json() : await r.text(); }
+  finally { clearTimeout(clock); }
+}
+
+async function start() {
+  let block;
+  try { block = await get(`../out/year_${YEAR}_${LANG}.json`, "json"); if (!block || !Array.isArray(block.days) || !block.days.length) throw new Error("empty"); }
+  catch (e) { $("wait").hidden = true; $("fail").hidden = false; return; }
+  let others = null;
+  try { others = otherYears(await get(`../out/history_${LANG}.csv`, "text"), YEAR); } catch (e) { others = null; }   // the page stands without the other years
+  draw(yearFacts(block), others);
+}
+window.tinfoilYear = { yearFacts, otherYears };   // for the tests; nothing else reads it
+start();
+</script>
+</body>
+</html>
