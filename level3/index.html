@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot check, level 3 · Tinfoil Index</title>
+<meta name="description" content="Which tinfoil-hat topic are you? One tap, no account. Then see how much attention your topic gets on Wikipedia. A parody index.">
+<meta property="og:title" content="Bot check, level 3: which tinfoil-hat topic are you?">
+<meta property="og:description" content="One tap, no account. Then see how loud your topic is on Wikipedia. A parody index.">
+<!-- What a pasted link shows: this page's own picture, a file in this folder. It carries no reading, so it is
+     never out of date and the publisher has nothing to write into its address. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tinfoil Index">
+<meta property="og:url" content="https://tinfoilindex.com/level3/">
+<meta property="og:image" content="https://tinfoilindex.com/level3/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The bot check, level 3: which tinfoil-hat topic are you?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tinfoilindex">
+<meta name="twitter:image" content="https://tinfoilindex.com/level3/cover.png">
+<meta name="theme-color" content="#101214">
+<link rel="canonical" href="https://tinfoilindex.com/level3/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 9 216 216'%3E%3Crect x='12' y='9' width='216' height='216' rx='44' fill='%23101214'/%3E%3Cpolygon points='76,176 120,58 164,176' fill='%23B3BAC3'/%3E%3Cpath d='M36 176H54L62 162L70 176H76L120 58L164 176H204' fill='none' stroke='%23FFD21F' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  /* The site's one visual world: a market terminal at night. Mono type, foil greys, and a single yellow
+     signal colour. The values are the main page's. */
+  --ground: #101214;
+  --tile: #181B1F;
+  --line: #2B3036;
+  --rule: #4A525C;
+  --ink: #F2F3F1;
+  --muted: #A6ADB6;
+  --signal: #FFD21F;
+  --mono: "JetBrains Mono NL", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+}
+@font-face { font-family: "JetBrains Mono NL"; font-weight: 500; font-display: swap;
+  src: url("../assets/fonts/JetBrainsMonoNL-Medium.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono NL"; font-weight: 800; font-display: swap;
+  src: url("../assets/fonts/JetBrainsMonoNL-ExtraBold.ttf") format("truetype"); }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 500 15px/1.5 var(--mono); }
+main { max-width: 560px; margin: 0 auto; padding: 12px 16px 56px; display: grid; gap: 16px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: .01em; }
+h2 { font-size: 13px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:hover { color: var(--signal); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 4px; }
+.muted { color: var(--muted); }
+.loud { color: var(--signal); }
+.small { font-size: 13px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--muted); text-decoration: none; justify-self: start; }
+.back:hover { color: var(--signal); }
+header { display: grid; gap: 8px; }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: end; }
+.head .who { gap: 10px; }
+.head .hat { width: 84px; margin: 0 0 2px; display: block; }
+.badge { justify-self: start; border: 1px solid var(--line); border-left: 4px solid var(--signal); border-radius: 8px; padding: 6px 12px;
+  font-size: 12px; color: var(--muted); letter-spacing: .06em; background: var(--tile); }
+.badge b { color: var(--ink); font-weight: 800; }
+.tile { background: var(--tile); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 16px; display: grid; gap: 10px; min-width: 0;
+  overflow-wrap: anywhere; }   /* a name too long for its line is broken, never pushed out of the tile */
+/* The result: one tile that also reads well as a screenshot, so it carries the page's address itself. */
+.card { border-color: var(--signal); outline: none; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
+.who { display: grid; gap: 4px; min-width: 0; }
+.kicker { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+.ticker { font-size: 15px; font-weight: 800; color: var(--signal); letter-spacing: .04em; }
+.topic { font-size: 34px; font-weight: 800; line-height: 1.1; color: var(--ink); text-transform: none; letter-spacing: .01em; }
+.hat { width: 92px; height: auto; margin-top: -4px; }
+.line { font-size: 17px; line-height: 1.4; }
+.numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.numbers div { display: grid; gap: 2px; min-width: 0; align-content: start; }
+.numbers .n { font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.numbers .l { font-size: 11px; color: var(--muted); line-height: 1.3; }
+.level b { font-weight: 800; }
+.level b.loud { color: var(--signal); }
+.since { border-left: 3px solid var(--signal); padding-left: 10px; }
+.stamp { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border-radius: 10px;
+  border: 1px solid var(--rule); color: var(--ink); text-decoration: none; font: inherit; background: none; cursor: pointer; }
+.btn:hover { border-color: var(--signal); }
+.btn.main { background: var(--signal); border-color: var(--signal); color: #101214; font-weight: 800; }
+.btn.main:hover { color: #101214; filter: brightness(1.08); }
+.btn.wide { width: 100%; font-size: 17px; min-height: 56px; }
+.row .btn { flex: 1 1 140px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.grid button { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t r" "n r"; gap: 1px 6px; align-content: center;
+  text-align: left; min-height: 52px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--ink);
+  font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.grid button:hover, .grid button[aria-pressed="true"] { border-color: var(--signal); }
+.grid button span { grid-area: t; color: var(--signal); font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+.grid button b { grid-area: n; font-weight: 500; min-width: 0; }
+.grid button i { grid-area: r; align-self: center; font-style: normal; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.copybox { width: 100%; font: inherit; font-size: 13px; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+footer { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .arc { animation: ping .5s ease-out backwards; transform-origin: var(--tip, 104px 65px); }
+  @keyframes ping { from { opacity: 0; transform: scale(.55); } }
+}
+@media (max-width: 420px) { h1 { font-size: 26px; } .topic { font-size: 28px; } .numbers .n { font-size: 22px; } .hat { width: 80px; } .head .hat { width: 72px; } }
+</style>
+<!-- Visits are counted, without cookies and without anything about the reader, as on the site's main page.
+     The counter runs on the real site only and leaves alone a browser that asks not to be tracked. -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="dcbab5a8-2066-45a0-8048-18a97a900dbb" data-domains="tinfoilindex.com,www.tinfoilindex.com,tinfoilindex.github.io" data-do-not-track="true"></script>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← Tinfoil Index</a>
+  <header>
+    <div class="head">
+      <div class="who">
+        <p class="badge">THE BOT CHECK · <b>LEVEL 3</b></p>
+        <h1>Which tinfoil-hat topic are you?</h1>
+      </div>
+      <span id="h-hat"></span>
+    </div>
+    <p class="muted">Bots do not get one. You do. One tap, no account.</p>
+  </header>
+
+  <section class="tile" id="check">
+    <button type="button" class="btn main wide" id="run">Run the check</button>
+    <p class="small muted">Got your topic on TikTok already? Tap it in the list below.</p>
+  </section>
+
+  <section class="tile card" id="card" tabindex="-1" hidden>
+    <div class="top">
+      <div class="who">
+        <p class="kicker" id="kicker"></p>
+        <p class="ticker" id="c-ticker"></p>
+        <h2 class="topic" id="c-topic"></h2>
+      </div>
+      <!-- The site's mascot, the drawing of the main page, part for part. Its hat follows the level of the topic's reading. -->
+      <svg class="hat" id="c-hat" viewBox="38 8 164 228" aria-hidden="true">
+        <circle class="h-head" cx="120" cy="184" r="42" fill="#48505B"/>
+        <g class="h-wrap" hidden>
+          <polygon points="164,178 164,184 155.6,209.9 133.6,225.8 106.4,225.8 84.4,209.9 76,184 76,178" fill="#C9CED5"/>
+          <polygon points="120,184 164,184 155.6,209.9" fill="#8D96A1"/>
+          <polygon points="120,184 155.6,209.9 133.6,225.8" fill="#AEB5BF"/>
+          <polygon points="120,184 133.6,225.8 106.4,225.8" fill="#C9CED5"/>
+          <polygon points="120,184 106.4,225.8 84.4,209.9" fill="#E3E6EA"/>
+          <polygon points="120,184 84.4,209.9 76,184" fill="#F4F5F7"/>
+        </g>
+        <path class="h-strap" d="M162.8 179.5A43 43 0 1 1 77.2 179.5" fill="none" stroke="#C9CED5" stroke-width="6" hidden/>
+        <g class="h-cone" transform="translate(0 8) rotate(-10 120 150)">
+          <polygon points="58,160 182,160 174,138 170,138 120,56 70,138 66,138" fill="#C9CED5"/>
+          <polygon points="70,138 120,56 100,138" fill="#E3E6EA"/>
+          <polygon points="120,56 100,138 138,138" fill="#F4F5F7"/>
+          <polygon points="120,56 138,138 170,138" fill="#AEB5BF"/>
+          <polygon points="58,160 112,160 108,138 66,138" fill="#C9CED5"/>
+          <polygon points="112,160 182,160 174,138 108,138" fill="#8D96A1"/>
+        </g>
+        <g class="h-mast" hidden>
+          <path d="M120 80V62" fill="none" stroke="#C9CED5" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="120" cy="62" r="5.5" fill="#F4F5F7"/>
+        </g>
+        <g class="h-arcs" fill="none" stroke="#FFD21F" stroke-width="8" stroke-linecap="round"></g>
+      </svg>
+    </div>
+    <p class="line" id="c-line"></p>
+    <p class="small muted" id="c-what"></p>
+    <div class="numbers" id="c-numbers" hidden>
+      <div><span class="n" id="n-score"></span><span class="l">its reading, of 100</span></div>
+      <div><span class="n" id="n-usual"></span><span class="l">its usual attention</span></div>
+      <div><span class="n" id="n-rank"></span><span class="l" id="l-rank"></span></div>
+    </div>
+    <p class="small level" id="c-level" hidden><b id="c-level-name"></b> <span class="muted" id="c-level-day"></span></p>
+    <p class="small since" id="c-since" hidden></p>
+    <p class="small muted" id="c-nodata" hidden>No numbers for this topic right now. Your result stands.</p>
+    <p class="stamp">tinfoilindex.com/level3 · Parody</p>
+  </section>
+
+  <div class="row" id="acts" hidden>
+    <button type="button" class="btn main" id="share">Share my result</button>
+    <button type="button" class="btn" id="again">Run again</button>
+  </div>
+  <p class="small muted" id="copied" hidden>Copied. Paste it anywhere.</p>
+  <textarea class="copybox" id="copybox" rows="4" readonly hidden aria-label="Your result, to copy"></textarea>
+
+  <section class="tile" id="next" hidden>
+    <h2>Now the real game</h2>
+    <p>All 26 topics, <b class="loud" id="next-ticker"></b> among them, make one number a day: how paranoid the internet is. Go long or short on tomorrow's reading, or buy a topic and hold it.</p>
+    <a class="btn main wide" id="desk" href="../desk/">Open the trading desk</a>
+    <p class="small muted">Play money. No prizes. <a href="../">See all 26 topics</a></p>
+  </section>
+
+  <section class="tile" id="pick">
+    <h2>Tap your topic</h2>
+    <div class="grid" id="grid"></div>
+    <p class="small muted" id="g-note" hidden></p>
+  </section>
+
+  <footer>
+    <span>Parody. Not financial advice.</span>
+    <span>Data: Wikimedia pageviews, CC0.</span>
+    <span>Your result is kept in this browser only.</span>
+    <span>Visits are counted without cookies.</span>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// The bot check, level 3: a toy. One tap gives one of the cards below, or the visitor taps the topic that a clip
+// on TikTok gave them. The card then shows that topic's numbers from the reading the site shows (out/latest.json).
+// That file holds posted readings only, so this page can never run ahead of the channel. Nothing is sent anywhere.
+// The last card is kept in this browser with the numbers it showed, so a visitor who comes back finds it again and
+// is told how the topic has moved since; nothing else is kept.
+const LANG = "en";
+const SITE = "https://tinfoilindex.com/level3/";
+const KEEP = "tfi.level3";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// the levels of the index, as tinfoil_index.py has them (a test compares the two)
+const LEVELS = [[88, "maximum", "MAXIMUM"], [73, "paranoid", "PARANOID"], [50, "alert", "ALERT"], [0, "calm", "CALM"]];
+// The cards: a ticker of the English basket, a short name, a line about the visitor, and what the topic is.
+// Twelve of the basket's 26, the light ones. The first line jokes with the visitor, never about the people who
+// read about the topic; the second says what the topic is and of no topic that it is true.
+const CARDS = [
+  ["BIGF", "Bigfoot", "Blurry in every photo. Confident anyway.", "A large, hairy creature of North American folklore."],
+  ["UFO", "UFOs", "Always seen. Never parked.", "Claims that governments hide what they know about unidentified flying objects."],
+  ["A51", "Area 51", "Nothing to see here. That is the whole brand.", "A US Air Force site in Nevada, long tied to UFO stories."],
+  ["BERM", "Bermuda Triangle", "Things go missing around you. Mostly socks.", "A part of the Atlantic with a legend of vanishing ships and planes."],
+  ["CROP", "Crop circles", "Great at geometry. Shy about it.", "Patterns pressed into fields of crops."],
+  ["SIM", "Simulation", "Keeps looking for the settings menu.", "The idea that the world we see could be a computer simulation."],
+  ["MIB", "Men in black", "You saw nothing. Nice suit, though.", "In UFO stories, men in dark suits who visit witnesses."],
+  ["BIRD", "Birds Aren't Real", "Charging on a power line right now.", "A satire that says birds are drones."],
+  ["ROSW", "Roswell", "One bad day in 1947. Never heard the end of it.", "The 1947 find of debris near Roswell, New Mexico, and the stories that grew from it."],
+  ["HOLO", "Hollow Earth", "Deep down, there is more to you.", "The old idea that the Earth is hollow inside."],
+  ["ANCI", "Ancient astronauts", "Thinks the pyramids had outside help.", "The idea that visitors from space met ancient peoples."],
+  ["DEAD", "Dead Internet", "Suspects everyone here is a bot. Us too.", "The idea that most of the internet is now made by bots."],
+];
+const KICKERS = { run: "CHECK PASSED · YOU ARE", pick: "YOUR TOPIC", back: "LAST TIME YOU WERE", wait: "CHECKING" };
+
+// The mascot at each level: how the hat sits, where its tip is, how many signal arcs and on how many sides.
+// The table and the two functions under it are the main page's own, letter for letter; a test compares them.
+const HAT = {"calm": {"pose": "translate(4 6) rotate(-22 120 150)", "tip": [88.8, 68.8], "arcs": 0, "sides": 1}, "alert": {"pose": "translate(0 8) rotate(-10 120 150)", "tip": [103.7, 65.4], "arcs": 1, "sides": 1}, "paranoid": {"pose": "translate(0 24) rotate(0 120 150)", "tip": [120, 80], "arcs": 2, "sides": 1}, "maximum": {"pose": "translate(0 24) rotate(0 120 150)", "tip": [120, 62], "arcs": 3, "sides": 2}};
+
+const $ = (id) => document.getElementById(id);
+// Numbers are rounded the way the whole site rounds them: a half goes up, read off the number as it is written
+// (2.05 is 2.1). The function is the main page's own, letter for letter; a test compares the two.
+function roundUp(v, nd) {
+  const a = Math.abs(v);
+  const n = Math.round(Number(a + "e" + nd));
+  return Number.isFinite(n) ? (n / Math.pow(10, nd)).toFixed(nd) : a.toFixed(nd);
+}
+// Puts the parts of one hat drawing in place. look: { pose, tip, arcs, sides } as in HAT, and which
+// parts show: head, wrap, strap, mast, and cone (shown unless it is false).
+function dress(svg, look) {
+  const x = look.tip[0], y = look.tip[1], part = (name) => svg.querySelector(".h-" + name);
+  part("cone").setAttribute("transform", look.pose);
+  part("cone").toggleAttribute("hidden", look.cone === false);
+  part("head").toggleAttribute("hidden", !look.head);
+  part("wrap").toggleAttribute("hidden", !look.wrap);
+  part("strap").toggleAttribute("hidden", !look.strap);
+  part("mast").toggleAttribute("hidden", !look.mast);
+  svg.style.setProperty("--tip", x + "px " + y + "px");
+  const arcs = part("arcs"), up = (50 * Math.PI) / 180;
+  arcs.replaceChildren();
+  [26, 44, 62].slice(0, look.arcs || 0).forEach((r, i) => {
+    for (const side of look.sides === 2 ? [1, -1] : [1]) {
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("class", "arc");
+      p.setAttribute("d", "M" + (x + side * r).toFixed(1) + " " + y + "A" + r + " " + r + " 0 0 " + (side > 0 ? 0 : 1) +
+        " " + (x + side * r * Math.cos(up)).toFixed(1) + " " + (y - r * Math.sin(up)).toFixed(1));
+      p.style.animationDelay = (0.12 * i).toFixed(2) + "s";
+      arcs.appendChild(p);
+    }
+  });
+}
+function drawHat(svg, level) {
+  if (!HAT[level]) level = "alert";
+  if (svg.getAttribute("data-level") === level) return;
+  svg.setAttribute("data-level", level);
+  dress(svg, { ...HAT[level], head: level !== "maximum", wrap: level === "maximum", strap: level === "paranoid", mast: level === "maximum" });
+}
+const dayWords = (iso) => `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;   // "17 Dec 2026"
+const levelOf = (score) => LEVELS.find((l) => score >= l[0]) || LEVELS[LEVELS.length - 1];
+const cardOf = (ticker) => CARDS.find((c) => c[0] === ticker) || null;
+// Which card a tap gives: r is a number from 0 up to, not including, 1.
+const pickIndex = (r, n) => Math.min(n - 1, Math.max(0, Math.floor(r * n)));
+
+// A topic's numbers in the reading the site shows, or null when the file does not have them. Its place counts
+// the topics with a higher reading, so two topics on the same reading share a place.
+function topicFacts(latest, ticker) {
+  const block = latest && latest.langs && latest.langs[LANG];
+  const all = block && block.tickers;
+  const mine = all && all[ticker];
+  if (!mine || typeof mine.score !== "number" || !Number.isFinite(mine.score) || typeof block.date !== "string") return null;
+  const scores = Object.values(all).map((t) => t && t.score).filter((s) => typeof s === "number" && Number.isFinite(s));
+  const level = levelOf(mine.score), ch = mine.change;
+  return { score: roundUp(mine.score, 1), usual: typeof mine.usual === "number" && Number.isFinite(mine.usual) ? roundUp(mine.usual, 1) : null,
+           rank: 1 + scores.filter((s) => s > mine.score).length, of: scores.length, level: level[1], levelName: level[2], day: block.date,
+           value: mine.score, move: typeof ch === "number" && Number.isFinite(ch) ? [ch > 0 ? "up" : ch < 0 ? "down" : "level", roundUp(ch, 1)] : null };
+}
+
+// How the topic moved against the reading before it, as a clause of the level line.
+function moveWords(move) {
+  if (!move) return "";
+  return move[0] === "level" ? ", level with the reading before" : `, ${move[0]} ${move[1]} on the reading before`;
+}
+
+// For a visitor who comes back: what has changed since the card was last shown. Null unless the card kept is this
+// topic and was shown with an earlier reading than the one the site shows now.
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+function sinceLast(was, ticker, f) {
+  if (!was || !f || was.t !== ticker || typeof was.d !== "string" || !ISO_DAY.test(was.d) || !(was.d < f.day)) return null;
+  if (typeof was.s !== "number" || !Number.isFinite(was.s) || !Number.isInteger(was.r) || was.r < 1) return null;
+  return `Since your last visit (the reading for ${dayWords(was.d)}): from ${roundUp(was.s, 1)} to ${f.score}, and from #${was.r} to #${f.rank}.`;
+}
+
+const prefixOf = (latest) => (latest && typeof latest.prefix === "string" && latest.prefix) || "^";
+function shareText(card, prefix, f) {
+  return `Bot check, level 3: I am ${prefix}${card[0]} ${card[1]}${f ? `, #${f.rank} of ${f.of}` : ""}. Which tinfoil-hat topic are you? Tinfoil Index, a parody.`;
+}
+
+function track(name) {
+  try { if (window.umami && typeof window.umami.track === "function") window.umami.track(name + "-" + LANG); } catch (e) { /* counting never gets in the way */ }
+}
+// What is kept: the card's ticker and, once its numbers are known, the day, the reading and the place it showed.
+function keep(ticker, f) {
+  try { window.localStorage.setItem(KEEP, JSON.stringify(f ? { t: ticker, d: f.day, s: f.value, r: f.rank } : { t: ticker })); } catch (e) { /* a browser without storage still plays */ }
+}
+function kept() {
+  try { const was = JSON.parse(window.localStorage.getItem(KEEP)); return was && typeof was === "object" && cardOf(was.t) ? was : null; } catch (e) { return null; }
+}
+
+let latest = null;     // null while the file is on its way, false when it could not be read
+let shown = null, busy = false;
+let was = null;        // the card kept from an earlier visit, as it was when this visit began
+let since = null;      // what to tell a visitor who came back, worked out once per visit
+
+function numbers() {
+  if (!shown) return;
+  const f = topicFacts(latest, shown[0]);
+  $("c-ticker").textContent = prefixOf(latest) + shown[0];
+  $("c-numbers").hidden = !f; $("c-level").hidden = !f;
+  $("c-nodata").hidden = !!f || latest === null;
+  drawHat($("c-hat"), f ? f.level : "alert");
+  if (!f) return;
+  $("n-score").textContent = f.score;
+  $("n-usual").textContent = f.usual === null ? "" : "×" + f.usual;
+  $("n-usual").parentElement.hidden = f.usual === null;
+  $("n-rank").textContent = "#" + f.rank;
+  $("l-rank").textContent = `of the ${f.of} topics`;
+  $("c-level-name").textContent = f.levelName;
+  $("c-level-name").className = f.level === "paranoid" || f.level === "maximum" ? "loud" : "";
+  $("c-level-day").textContent = `in the reading for ${dayWords(f.day)}${moveWords(f.move)}. 50 is a normal day for a topic.`;
+  // a visitor who came back to the same card with a newer reading: say what moved, once, and count the return by name
+  if (was && was.t === shown[0]) {
+    since = sinceLast(was, shown[0], f);
+    if (since) track("level3-back");
+    was = null;
+  }
+  $("c-since").textContent = since || "Your topic gets a new reading once a day. Come back and see where it moved.";
+  $("c-since").className = since ? "small since" : "small muted";
+  $("c-since").hidden = false;
+  keep(shown[0], f);
+}
+
+function show(card, how) {
+  shown = card;
+  if (how !== "back") { was = null; since = null; keep(card[0], null); }
+  $("c-since").hidden = true;
+  $("next-ticker").textContent = prefixOf(latest) + card[0];
+  $("kicker").textContent = KICKERS[how];
+  $("c-topic").textContent = card[1];
+  $("c-line").textContent = card[2];
+  $("c-what").textContent = card[3];
+  $("c-line").hidden = false; $("c-what").hidden = false;
+  numbers();
+  $("copied").hidden = true; $("copybox").hidden = true;
+  $("check").hidden = true; $("card").hidden = false; $("acts").hidden = false; $("next").hidden = false;
+  for (const b of $("grid").children) b.setAttribute("aria-pressed", String(b.dataset.ticker === card[0]));
+}
+
+function toCard(smooth) {
+  try { $("card").focus({ preventScroll: true }); } catch (e) { /* an old browser scrolls on focus: harmless */ }
+  $("card").scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+}
+
+function run() {
+  if (busy) return;
+  const card = CARDS[pickIndex(Math.random(), CARDS.length)];
+  track("level3-run");
+  const still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (still) { show(card, "run"); toCard(false); return; }
+  // a short shuffle: other cards and other hats flick past, then the card stands
+  busy = true; shown = null;
+  $("check").hidden = true; $("card").hidden = false; $("acts").hidden = true; $("next").hidden = true;
+  $("c-line").hidden = true; $("c-what").hidden = true; $("c-numbers").hidden = true; $("c-level").hidden = true; $("c-nodata").hidden = true;
+  $("c-since").hidden = true;
+  $("copied").hidden = true; $("copybox").hidden = true;
+  $("kicker").textContent = KICKERS.wait;
+  toCard(true);
+  let turns = 0;
+  const flick = () => {
+    const c = CARDS[(turns * 5 + 2) % CARDS.length];
+    $("c-ticker").textContent = prefixOf(latest) + c[0]; $("c-topic").textContent = c[1];
+    drawHat($("c-hat"), LEVELS[turns % LEVELS.length][1]);
+    turns += 1;
+    if (turns <= 10) { setTimeout(flick, 80 + turns * 8); return; }
+    busy = false; show(card, "run"); toCard(true);
+  };
+  flick();
+}
+
+async function share() {
+  if (!shown) return;
+  track("level3-share");
+  const text = shareText(shown, prefixOf(latest), topicFacts(latest, shown[0])), url = SITE + "?utm_source=share";
+  try { if (navigator.share) { await navigator.share({ text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text + " " + url); $("copied").hidden = false; return; } catch (e) { /* no clipboard here: a box to copy from */ }
+  $("copybox").value = text + " " + url; $("copybox").hidden = false; $("copybox").focus(); $("copybox").select();
+}
+
+async function get(path) {
+  const ask = new AbortController(), clock = setTimeout(() => ask.abort(), 8000);
+  try { const r = await fetch(path, { cache: "no-store", signal: ask.signal }); if (!r.ok) throw new Error(String(r.status)); return await r.json(); }
+  finally { clearTimeout(clock); }
+}
+
+// The list: every topic with the mark the readings file gives its ticker ("^"), as everywhere on the site, and
+// with its place in the reading, so the twelve can be held against each other.
+function list() {
+  let day = null, of = 0;
+  for (const b of $("grid").children) {
+    const f = topicFacts(latest, b.dataset.ticker);
+    b.children[0].textContent = prefixOf(latest) + b.dataset.ticker;
+    b.children[2].textContent = f ? "#" + f.rank : "";
+    if (f) { day = f.day; of = f.of; }
+  }
+  $("g-note").textContent = day ? `On the right: each topic's place among the ${of} in the reading for ${dayWords(day)}.` : "";
+  $("g-note").hidden = !day;
+  if (shown) $("next-ticker").textContent = prefixOf(latest) + shown[0];
+}
+
+function start() {
+  for (const c of CARDS) {
+    const b = document.createElement("button"), t = document.createElement("span"), n = document.createElement("b"), r = document.createElement("i");
+    b.type = "button"; b.dataset.ticker = c[0]; b.setAttribute("aria-pressed", "false");
+    n.textContent = c[1];
+    b.append(t, n, r);
+    b.onclick = () => { if (busy) return; track("level3-pick"); show(c, "pick"); toCard(true); };
+    $("grid").append(b);
+  }
+  // the mascot beside the title is the card's own drawing, so the two cannot differ; it wears the most foil
+  const hat = $("c-hat").cloneNode(true);
+  hat.removeAttribute("id"); hat.removeAttribute("data-level");
+  drawHat(hat, "maximum");
+  $("h-hat").replaceChildren(hat);
+  $("run").onclick = run; $("again").onclick = run; $("share").onclick = share;
+  $("desk").onclick = () => track("level3-desk");
+  list();
+  was = kept();
+  if (was) show(cardOf(was.t), "back");
+  get("../out/latest.json").then((d) => { latest = d && typeof d === "object" ? d : false; }, () => { latest = false; }).then(() => { list(); numbers(); });
+}
+window.tinfoilLevel3 = { CARDS, LEVELS, pickIndex, topicFacts, shareText, sinceLast, moveWords, levelOf, dayWords };   // for the tests; nothing else reads it
+start();
+</script>
+</body>
+</html>
