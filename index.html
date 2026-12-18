@@ -13,6 +13,9 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tinfoil Index">
 <meta property="og:url" content="https://tinfoilindex.com/">
+<!-- The same address once more, for search engines: every link we post carries ?utm_source=..., and this line
+     tells them that all of those are this one page. -->
+<link rel="canonical" href="https://tinfoilindex.com/">
 <meta property="og:image" content="https://tinfoilindex.com/share_en.png?d=2026-12-17">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -178,6 +181,9 @@ header p { flex-basis: 100%; color: var(--muted); }
 .axis { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
 .axis span { white-space: nowrap; }
 .axis strong { color: var(--ink); font-weight: 500; text-align: center; }
+/* The way to the year's page ("2026 in paranoia"): one line under the chart, and its link as tall as a thumb needs. */
+.year-way { margin: 6px 0 -8px; }
+.year-way a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .movers { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; align-items: baseline; }
 .movers dt { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
@@ -387,6 +393,7 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
       <div class="dot" id="dot"></div>
     </div>
     <div class="axis"><span id="x0"></span><strong id="readout"></strong><span id="x1"></span></div>
+    <p class="small year-way" id="year-way" hidden><a id="year-link" href=""></a></p>
   </section>
 
   <section class="tile" id="board" hidden aria-labelledby="h-board">
@@ -424,6 +431,8 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
 // site. repo ("owner/name") is the public repository that holds the page and the
 // numbers: the footer links to it, and the page reads the numbers straight from it
 // if its own folder does not answer.
+// year is the folder of the year's page ("2026 in paranoia"), next to this page like desk/. The page is in English
+// for now, so only English has the address and the words (yearWay), and only there the way is shown.
 // callsOnDesk names the languages whose index is also published hour by hour (the running number, for the
 // desk to show). There a call taken on this page could be read off that number, because the day in question
 // is already running when the page asks about it. So in those languages "Your call" takes no call: it sends
@@ -431,7 +440,7 @@ footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
 // ---------------------------------------------------------------------------
 const CONFIG = {
   links: {
-    en: { telegram: "https://t.me/tinfoilindex", x: "https://x.com/tinfoilindex", desk: "desk/" },
+    en: { telegram: "https://t.me/tinfoilindex", x: "https://x.com/tinfoilindex", desk: "desk/", year: "2026/" },
     ru: { telegram: "https://t.me/indexfolgi", desk: "desk/" }
   },
   callsOnDesk: { en: true },
@@ -507,6 +516,7 @@ const T = {
     levels: { calm: "CALM", alert: "ALERT", paranoid: "PARANOID", maximum: "MAXIMUM" },
     scale: { calm: "below 50", alert: "50 to 72", paranoid: "73 to 87", maximum: "88 and up" },
     history: "History", mid: "50 = a normal day", weekly: "weekly average", monthly: "monthly average",
+    yearWay: "{year} in paranoia: the year on one page →",
     ranges: { 30: "30D", 120: "120D", 365: "1Y", 0: "ALL" },
     board: "Tickers", hottest: "Hottest", rising: "Rising", falling: "Falling", none: "none",
     aside: "Set aside", asideWhy: "bots",
@@ -1685,6 +1695,10 @@ function render() {
   $("name").textContent = t.name;
   $("tagline").textContent = t.tagline;
   $("h-history").textContent = t.history;
+  const yearAt = (CONFIG.links[state.lang] || {}).year || "";    // the way to the year's page: its folder is its year
+  $("year-way").hidden = !yearAt || !t.yearWay;
+  $("year-link").textContent = yearAt && t.yearWay ? t.yearWay.replace("{year}", yearAt.replace(/\/$/, "")) : "";
+  $("year-link").href = yearAt;
   for (const btn of document.querySelectorAll("[data-range]")) btn.textContent = t.ranges[btn.dataset.range];
   $("h-board").textContent = t.board;
   $("h-how").textContent = t.how;
@@ -1843,6 +1857,7 @@ for (const btn of document.querySelectorAll(".pick"))
   btn.addEventListener("click", () => pickSide(btn.dataset.side));
 for (const id of ["desk-open", "call-desk"])                  // one name for the way to the desk, from whichever tile shows it
   $(id).addEventListener("click", () => count("desk"));
+$("year-link").addEventListener("click", () => count("year"));
 $("call-share").addEventListener("click", shareCall);
 $("basket").addEventListener("click", tapBasket);
 $("basket-share").addEventListener("click", shareBasket);

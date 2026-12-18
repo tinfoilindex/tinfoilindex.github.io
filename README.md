@@ -27,6 +27,8 @@ It measures attention, not belief. Reading about lizard people does not make you
 - `2026/`: the year on one page, https://tinfoilindex.com/2026/. It works everything out from the two files below and the history.
 - `out/year_2026_en.json` and `out/year_2026_ru.json`: the year's readings, each with that day's hottest theory and how many times its usual attention it had.
 - `year_2026_en.png`: the picture a pasted link to the year's page shows.
+- `sitemap.xml` and `robots.txt`: the list of the site's pages, for search engines.
+- `404.html`: the page a wrong address gets.
 
 The files are updated automatically after each reading. A reading appears here once it has been posted to its Telegram channel. A day's reading comes the day after, because Wikipedia publishes a day's numbers the next morning (UTC). The page says when the next one is due.
 

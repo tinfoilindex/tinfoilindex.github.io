@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not found · Tinfoil Index</title>
+<!-- The page a wrong address gets. GitHub Pages serves this file for every address the site does not have, at
+     any depth, so every address in it starts at the top of the site. It loads no script and sends nothing. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 9 216 216'%3E%3Crect x='12' y='9' width='216' height='216' rx='44' fill='%23101214'/%3E%3Cpolygon points='76,176 120,58 164,176' fill='%23B3BAC3'/%3E%3Cpolygon points='76,176 120,58 120,176' fill='%23E3E6EA'/%3E%3Cpolygon points='120,58 164,176 142,176' fill='%238D96A1'/%3E%3Cpath d='M36 176H54L62 162L70 176H76L120 58L164 176H204' fill='none' stroke='%23FFD21F' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --ground: #101214; --tile: #181B1F; --line: #2B3036; --ink: #F2F3F1; --muted: #A6ADB6; --signal: #FFD21F;
+  --mono: "JetBrains Mono NL", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+}
+@font-face { font-family: "JetBrains Mono NL"; font-weight: 500; font-display: swap;
+  src: url("/assets/fonts/JetBrainsMonoNL-Medium.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono NL"; font-weight: 800; font-display: swap;
+  src: url("/assets/fonts/JetBrainsMonoNL-ExtraBold.ttf") format("truetype"); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 500 15px/1.5 var(--mono); }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 56px; display: grid; gap: 16px; }
+h1, h2, p { margin: 0; }
+a { color: var(--ink); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 4px; }
+header { display: flex; align-items: center; gap: 12px; }
+header svg { width: 44px; height: 34px; flex: none; }
+header a { font-size: 22px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; text-decoration: none;
+  display: inline-flex; align-items: center; min-height: 44px; }
+.tile { background: var(--tile); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 14px; }
+.code { font-size: 64px; font-weight: 800; line-height: 1; }
+h1 { font-size: 18px; font-weight: 800; }
+.muted { color: var(--muted); }
+.ways { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--signal);
+  color: var(--signal); border-radius: 10px; text-decoration: none; font-weight: 800; }
+.btn:hover { background: var(--signal); color: var(--ground); }
+.btn.plain { border-color: var(--line); color: var(--ink); font-weight: 500; }
+.btn.plain:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+footer { color: var(--muted); font-size: 13px; }
+@media (max-width: 420px) { .tile { padding: 16px; } .code { font-size: 52px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="30 48 180 140" aria-hidden="true">
+      <polygon points="76,176 120,58 164,176" fill="#B3BAC3"/>
+      <polygon points="76,176 120,58 120,176" fill="#E3E6EA"/>
+      <polygon points="120,58 164,176 142,176" fill="#8D96A1"/>
+      <path d="M36 176H54L62 162L70 176H76L120 58L164 176H204" fill="none" stroke="#FFD21F" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <a href="/">Tinfoil Index</a>
+  </header>
+  <section class="tile">
+    <p class="code">404</p>
+    <h1>This page is not on record.</h1>
+    <p class="muted">No cover-up. The address is wrong, or the page has moved.</p>
+    <div class="ways">
+      <a class="btn" href="/">Today's reading</a>
+      <a class="btn plain" href="/desk/">The trading desk</a>
+      <a class="btn plain" href="/2026/">2026 in paranoia</a>
+      <a class="btn plain" href="/ru/" lang="ru" hreflang="ru">RU</a>
+    </div>
+  </section>
+  <footer>Parody. Not financial advice.</footer>
+</main>
+</body>
+</html>
