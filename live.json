@@ -1,25 +1,13 @@
 {
- "made": "2026-12-18T22:56:48Z",
+ "made": "2026-12-19T02:06:52Z",
  "about": "The index for the last 24 hours, from Wikimedia's hourly files. They arrive about three hours late. The evening reading is the official number.",
  "langs": {
   "en": {
-   "as_of": "2026-12-18T19:00:00Z",
-   "index": 51.9,
+   "as_of": "2026-12-18T22:00:00Z",
+   "index": 48.1,
    "aside": [],
    "from": "hours",
    "path": [
-    [
-     "2026-12-16T20:00:00Z",
-     65.7
-    ],
-    [
-     "2026-12-16T21:00:00Z",
-     65.5
-    ],
-    [
-     "2026-12-16T22:00:00Z",
-     63.3
-    ],
     [
      "2026-12-16T23:00:00Z",
      62.1
@@ -199,6 +187,18 @@
     [
      "2026-12-18T19:00:00Z",
      51.9
+    ],
+    [
+     "2026-12-18T20:00:00Z",
+     51.0
+    ],
+    [
+     "2026-12-18T21:00:00Z",
+     48.8
+    ],
+    [
+     "2026-12-18T22:00:00Z",
+     48.1
     ]
    ],
    "final": [
